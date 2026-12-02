@@ -374,27 +374,91 @@ function getURLs () {
 	
 	}
 
-// Simple copy button for code blocks
+// Copy button for code blocks
 document.addEventListener('DOMContentLoaded', function() {
     const codeBlocks = document.querySelectorAll('pre code');
+    if (!codeBlocks.length) return;
+
+    const copyLabel = (typeof s !== 'undefined' && s.copy) ? s.copy : 'Copy';
+    const copiedLabel = (typeof s !== 'undefined' && s.copied) ? s.copied : 'Copied!';
+    const failedLabel = (typeof s !== 'undefined' && s.copyFailed) ? s.copyFailed : 'Copy failed';
+
+    let liveRegion = document.getElementById('i18n-live-status');
+    if (!liveRegion) {
+        liveRegion = document.createElement('div');
+        liveRegion.id = 'i18n-live-status';
+        liveRegion.className = 'sr-only';
+        liveRegion.setAttribute('role', 'status');
+        liveRegion.setAttribute('aria-live', 'polite');
+        liveRegion.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(liveRegion);
+    }
+    let liveSeq = 0;
 
     codeBlocks.forEach(function(code) {
         const pre = code.parentElement;
         const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
         copyBtn.className = 'copy-btn';
-        copyBtn.textContent = s.copy;
+        copyBtn.textContent = copyLabel;
+        let resetTimer = null;
+        let requestSeq = 0;
+
+        function setFeedback(seq, state, label) {
+            if (seq !== requestSeq) return;
+            if (resetTimer) clearTimeout(resetTimer);
+            copyBtn.dataset.state = state;
+            copyBtn.textContent = label;
+            const announcementSeq = ++liveSeq;
+            liveRegion.textContent = '';
+            requestAnimationFrame(function() {
+                if (announcementSeq === liveSeq) {
+                    liveRegion.textContent = label;
+                }
+            });
+            resetTimer = setTimeout(function() {
+                if (seq !== requestSeq) return;
+                delete copyBtn.dataset.state;
+                copyBtn.textContent = copyLabel;
+                resetTimer = null;
+            }, 1800);
+        }
 
         copyBtn.addEventListener('click', async function() {
+            const seq = ++requestSeq;
             const text = code.textContent;
-
             try {
                 await navigator.clipboard.writeText(text);
-                copyBtn.textContent = s.copied;
-                setTimeout(function() {
-                    copyBtn.textContent = s.copy;
-                }, 2000);
+                setFeedback(seq, 'copied', copiedLabel);
             } catch (err) {
-                console.error('Failed to copy text: ', err);
+                if (seq !== requestSeq) return;
+                const wasBtnFocused = document.activeElement === copyBtn;
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                let ok = false;
+                try {
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ok = document.execCommand('copy');
+                } catch (_) {
+                    ok = false;
+                } finally {
+                    const taHadFocus = document.activeElement === ta;
+                    if (ta.parentNode) ta.parentNode.removeChild(ta);
+                    if (taHadFocus && wasBtnFocused) {
+                        copyBtn.focus({ preventScroll: true });
+                    }
+                }
+                if (seq !== requestSeq) return;
+                if (ok) {
+                    setFeedback(seq, 'copied', copiedLabel);
+                } else {
+                    console.error('Failed to copy text: ', err);
+                    setFeedback(seq, 'error', failedLabel);
+                }
             }
         });
 
