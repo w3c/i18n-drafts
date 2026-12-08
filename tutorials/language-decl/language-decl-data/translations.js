@@ -1,6 +1,6 @@
 var trans = { }
 
-trans.versions = ['de', 'en', 'es', 'fr', 'ru', 'uk', 'zh-hans']
+trans.versions = ['de', 'en', 'es', 'fr', 'pl', 'ru', 'uk', 'zh-hans']
 
 trans.outofdatetranslations =[]
 
