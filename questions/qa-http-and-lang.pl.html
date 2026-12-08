@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nagłówki HTTP, elementy meta i informacje o języku</title>
+<meta name="description" content="Do czego służą deklaracje języka w nagłówkach HTTP i elementach meta w HTML, jak działają i czy należy ich używać?">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/' // the path to this file, not including /International or the file name
+f.filename = 'qa-http-and-lang' // the file name WITHOUT extensions
+f.authors = 'Richard Ishida, W3C' // author(s) and affiliations
+f.previousauthors = '' // as above
+f.modifiers = '' // people making substantive changes, and their affiliation
+f.searchString = 'qa-http-and-lang' // blog search string - usually the filename without extensions
+f.firstPubDate = '2004-07-02' // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2011-09-15', time:'06:31'}  // date and time of latest substantive changes to this document
+f.status = 'published'  // should be one of draft, review, published, notreviewed or obsolete
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-11-30', time:'17:54' } // date and time of latest edits to this document/translation
+f.contributors = '' // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+f.sources = '' // describes sources of information
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'language'
+
+f.additionalLinks = ''
+</script>
+<script src="qa-http-and-lang-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../style/article-2022.css">
+<link rel="copyright" href="#copyright">
+<script src="../javascript/prism.js"></script>
+<link rel="stylesheet" href="../style/prism.css">
+</head>
+
+<body>
+<header>
+  <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+  
+  <h1>Nagłówki HTTP, elementy <code class="kw" translate="no">meta</code> i informacje o języku</h1>
+</header>
+
+
+<div>
+  <div id="audience">
+<div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+</div>
+</div>
+  
+ 
+
+
+<p><span style="margin-top: 6em;">Oprócz atrybutu <a class="print termref" href="https://www.w3.org/TR/html5/dom.html#the-lang-and-xml:lang-attributes"><code class="kw" translate="no">lang</code></a> (i/lub <a class="print termref" href="https://www.w3.org/TR/xml/#sec-lang-tag"><code class="kw" translate="no">xml:lang)</code></a> w znaczniku <code class="kw" translate="no">html</code> można spotkać informacje o języku w elementach <code class="kw" translate="no">meta</code> HTML lub w nagłówku HTTP przesyłanym wraz ze stroną HTML.</span> Przyjrzymy się tutaj, czy są one przydatne przy deklarowaniu języka treści HTML, a jeśli tak, to jak należy ich używać.</p>
+<p class="info">Ten artykuł dotyczy konkretnie deklaracji języka w nagłówkach HTTP i elementach <code class="kw" translate="no">meta</code>. Nie jest to ogólny poradnik dotyczący określania języka strony HTML. W tym celu zobacz artykuł <a href="qa-html-language-declarations">Deklarowanie języka w HTML</a><!--, or  try the <a href="#relatedhead">Related links</a-->.</p>
+<p><span class="info">Artykuł opiera się na rozróżnieniu między (1) wykorzystaniem metadanych pliku do określenia odbiorców dokumentu a (2) określaniem języka na potrzeby przetwarzania treści. Aby lepiej zrozumieć tę różnicę, zobacz artykuł <a href="qa-text-processing-vs-metadata">Rodzaje deklaracji języka</a>.</span></p>
+
+
+<section id="meta_summary">
+<h2>Element meta</h2>
+    <p>W pobliżu początku pliku HTML można natrafić na element <code class="kw" translate="no">meta</code> dotyczący języka. Wygląda on następująco.</p>
+<figure class="example">
+<div class="badcode"><span><img src="../icons/dontcopy.png" alt=" "> Błędny kod. Nie kopiuj!</span></div>
+<p><code class="language-html">&lt;meta http-equiv=&quot;content-language&quot; content=&quot;de&quot;&gt;</code></p>
+</figure>
+<p>Takie użycie wartości <code class="kw" translate="no">content-language</code> atrybutu <code class="kw" translate="no">http-equiv</code> jest uznawane w specyfikacji HTML za przestarzałe i nie należy go już stosować. Zamiast tego należy zawsze używać atrybutu <code class="kw" translate="no">lang</code> w znaczniku <code class="kw" translate="no">html</code>, aby zadeklarować domyślny język tekstu na stronie.</p>
+<p class="info">Aby dowiedzieć się, dlaczego takie rozwiązanie jest przestarzałe, <a href="#meta">zobacz poniżej</a>. Aby dowiedzieć się, jak używać atrybutu <code class="kw" translate="no">lang</code>, zobacz artykuł <a href="qa-html-language-declarations">Deklarowanie języka w HTML</a>.</p>
+</section>
+
+
+
+
+  <section id="http_summary">
+<h2>Nagłówki HTTP</h2>
+<p>Podczas pobierania strony internetowej lub zasobu z serwera serwer przesyła wraz z nim różne informacje o pobieranym zasobie (metadane). Wykorzystuje do tego format określany jako <a class="print" href="https://www.rfc-editor.org/rfc/rfc9110.html#name-content-language">nagłówki HTTP</a>. Jedna z informacji, które można znaleźć w takich metadanych, dotyczy języka. Zobacz ostatni wiersz poniższego przykładu, przedstawiającego odpowiedź HTTP towarzyszącą temu artykułowi.</p>
+<figure class="example">
+<pre>HTTP/1.1 200 OK
+Date: Sat, 23 Jul 2011 07:28:50 GMT
+Server: Apache/2
+Content-Location: qa-http-and-lang.en.php
+Vary: negotiate,accept-language,Accept-Encoding
+TCN: choice
+P3P: policyref="http://www.w3.org/2001/05/P3P/p3p.xml"
+Connection: close
+Transfer-Encoding: chunked
+Content-Type: text/html; charset=utf-8
+<span style="color:red;">Content-Language: en</span></pre>
+</figure>
+<p>Oto przykład nagłówka HTTP <code class="kw" translate="no">Content-Language</code>, który deklaruje, że zasób zawiera mieszankę języka angielskiego, hindi i pendżabskiego. W przeciwieństwie do atrybutu <code class="kw" translate="no">lang</code> elementu HTML nagłówek HTTP pozwala użyć listy języków rozdzielonych przecinkami, jeśli docelowi odbiorcy posługują się więcej niż jednym językiem.</p>
+<figure class="example">
+<pre>Content-Language: en, hi, pa</pre>
+</figure>
+<p>Nagłówek <code class="kw" translate="no">Content-Language</code> jest powiązany z konkretną stroną za pomocą ustawień serwera lub skryptów działających po stronie serwera. Na przykład nagłówek <code class="kw" translate="no">Content-language</code> zwykle występuje w metadanych HTTP, gdy serwer przechowuje więcej niż jedną wersję zasobu, każdą w innym języku. Jeśli serwer wykorzystuje posiadane informacje o użytkowniku do automatycznego wyboru określonej wersji językowej (negocjacja treści), wybrana wersja językowa zostanie wskazana w nagłówku HTTP.</p>
+<p>Nagłówek HTTP <code class="kw" translate="no">Content-Language</code> może dostarczać przydatnych informacji językowych dotyczących pobieranej strony lub zasobu, jednak <a class="print" href="https://www.rfc-editor.org/rfc/rfc9110.html#name-content-language">specyfikacja HTTP</a> wyraźnie wskazuje, że celem tych informacji jest dostarczenie metadanych o docelowych <em>odbiorcach</em> dokumentu, a nie wskazanie rzeczywistego języka samego tekstu. Takie metadane mogą służyć do udostępniania odpowiedniej wersji językowej, zarządzania przepływem pracy, klasyfikacji, wyszukiwania itp. Zobacz również <a href="#http">Wnioskowanie o języku tekstu na podstawie nagłówka HTTP</a>.</p>
+<p>Ponieważ informacje o języku w nagłówku HTTP są przesyłane przez serwer, nie są one dostępne, gdy strona jest otwierana z dysku twardego, pamięci USB lub innego miejsca niezwiązanego z serwerem. Obecnie nie istnieje powszechnie uznany sposób zapisywania tego rodzaju metadanych wewnątrz strony.</p>
+</section>
+
+
+
+<section id="processing">
+<h2>Określanie języka na potrzeby przetwarzania tekstu</h2>
+<p>W HTML należy używać atrybutu <code translate="no" class="kw">lang</code> do określania języka treści tekstowej, aby przeglądarka mogła poprawnie wyświetlać lub przetwarzać treść (np. dzielić wyrazy, stosować style, sprawdzać pisownię itp.). Należy zawsze używać go w znaczniku elementu <code class="kw" translate="no">html</code>, a także w elementach otaczających fragmenty treści w innym języku.</p>
+<p><span class="info">Aby lepiej zrozumieć różnicę między (1) wykorzystaniem metadanych pliku do określenia odbiorców dokumentu a (2) określaniem języka na potrzeby przetwarzania treści, zobacz artykuł <a href="qa-text-processing-vs-metadata">Rodzaje deklaracji języka</a>.</span></p>
+<p class="info">Więcej informacji o używaniu atrybutu <code class="kw" translate="no">lang</code> można znaleźć w artykule <a href="qa-html-language-declarations">Deklarowanie języka w HTML</a>.</p>
+</section>
+
+
+
+  
+<section id="http">
+<h2>Wnioskowanie o języku tekstu na podstawie nagłówka HTTP</h2>
+<p>Jeśli w znaczniku <code class="kw" translate="no">html</code> nie zadeklarowano języka, niektóre popularne przeglądarki, choć nie wszystkie, wykorzystują wartość zadeklarowaną w nagłówku HTTP do określenia domyślnego języka tekstu na stronie. Jednak nawet w przeglądarce, która to robi, informacje te wydają się mieć zastosowanie tylko do niektórych funkcji zależnych od języka. Specyfikacja HTML5 stanowi, że jeśli w znaczniku <code class="kw" translate="no">html</code> nie ma atrybutu <code class="kw" translate="no">lang</code>, nie ma elementu <code class="kw" translate="no">meta</code> z atrybutem <code class="kw" translate="no">http-equiv</code> o wartości <code class="kw" translate="no">Content-Language</code>, a deklaracja w nagłówku HTTP zawiera tylko jeden znacznik języka, przeglądarka musi wykorzystać tę informację do ustalenia przypuszczalnego domyślnego języka tekstu na stronie.</p>
+    <p>Ponieważ jednak należy zawsze używać atrybutu języka w znaczniku <code class="kw" translate="no">html</code>, a atrybut ten zawsze ma pierwszeństwo przed informacjami z nagłówka HTTP, jest to jedynie kwestia szczegółowa. Nagłówka HTTP należy używać wyłącznie do przekazywania metadanych o docelowych odbiorcach dokumentu jako całości, natomiast atrybutu języka w znaczniku <code class="kw" translate="no">html</code> należy używać do deklarowania domyślnego języka treści.</p>
+</section>
+
+
+
+
+<section id="additionalinfo">
+<h2>Informacje dodatkowe</h2>
+<p>Informacje w tej sekcji są prawdopodobnie mniej przydatne, ale zamieszczono je dla kompletności.</p>
+
+
+
+
+<section id="meta">
+<h3>Dlaczego nie należy używać elementu <code class="kw" translate="no">meta</code></h3>
+    <p>Specyfikacja HTML 4.01 nie wspomina bezpośrednio o użyciu elementu <code class="kw" translate="no">meta</code> w sekcji <code class="kw" translate="no">head</code> dokumentu z atrybutem <code class="kw" translate="no">http-equiv</code> o wartości <code class="kw" translate="no">Content-Language</code>. Mimo to przez długi czas wiele nieoficjalnych porad dostępnych w sieci, dotyczących deklarowania języka strony HTML, zalecało jego stosowanie, a niektóre narzędzia do tworzenia HTML automatycznie tworzyły takie elementy po określeniu języka w oknach dialogowych. Oto przykład deklarujący język angielski.</p>
+    <figure class="example">
+      <div class="badcode"><span><img src="../icons/dontcopy.png" alt=" "> Błędny kod. Nie kopiuj!</span></div>
+<p><code class="language-html">&lt;meta http-equiv="Content-Language" content="en"&gt;</code> </p>
+    </figure>
+    <p>W przeciwieństwie do atrybutów <code class="kw" translate="no">lang</code> i <code class="kw" translate="no">xml:lang</code> wartością atrybutu <code class="kw" translate="no">content</code> może być lista znaczników języka rozdzielonych przecinkami. Poniższy przykład deklaruje, że głównymi językami dokumentu są w równym stopniu niemiecki, francuski i włoski.</p>
+    <figure class="example">
+      <div class="badcode"><span><img src="../icons/dontcopy.png" alt=" "> Błędny kod. Nie kopiuj!</span></div>
+<p><code class="language-html">&lt;meta http-equiv="Content-Language" content="de, fr, it"&gt;</code></p>
+    </figure>
+    <p>Jeśli sama nazwa elementu <code class="kw" translate="no">meta</code> nie była wystarczająco jasną wskazówką, fakt, że jego wartość może obejmować wiele języków, wskazuje, że element ten dotyczy metadanych na poziomie dokumentu. Aby użytecznie wskazać język fragmentu tekstu, trzeba określić go jednoznacznie – fragment może być w danej chwili tylko w jednym języku. Element <code class="kw" translate="no">meta</code> jest zatem miejscem wewnątrz dokumentu służącym do zapisywania metadanych o języku docelowych odbiorców całego dokumentu.</p>
+    <p>Niewiele przeglądarek uwzględniało ten element meta. Następnie kilka głównych przeglądarek zaczęło używać go do określania domyślnego języka tekstu w dokumencie, jeśli w znaczniku <code class="kw" translate="no">html</code> nie było atrybutu języka (do czego należy używać atrybutu języka w znaczniku <code class="kw" translate="no">html</code>). Sposób implementacji różnił się między przeglądarkami, był więc niespójny i zawodny.</p>
+    <p>Ze względu na wcześniejsze niejasności i niespójne implementacje tego rodzaju deklaracji w 2011 roku grupa robocza HTML zdecydowała, że element <code class="kw" translate="no">meta</code> z atrybutem <code class="kw" translate="no">http-equiv</code> o wartości <code class="kw" translate="no">Content-Language</code> będzie <a class="print" href="https://html.spec.whatwg.org/multipage/semantics.html#pragma-directives">niezgodny ze specyfikacją HTML</a>. Oznacza to, że nie należy już używać go w HTML5, a zatem, choć technicznie nie jest niedozwolony w innych odmianach HTML, najlepiej nie używać go już nigdzie.</p>
+    <p>HTML5 przewiduje jednak <a class="print" href="https://html.spec.whatwg.org/multipage/semantics.html#pragma-set-default-language">wyjątek</a> ze względu na zgodność wsteczną. Jeśli w kodzie znajduje się element meta z atrybutem <code class="kw" translate="no">http-equiv</code> o wartości <code class="kw" translate="no">Content-Language</code>, w znaczniku <code class="kw" translate="no">html</code> nie ma atrybutu języka, a wartość elementu meta jest pojedynczym znacznikiem języka, przeglądarka musi wykorzystać tę informację do ustalenia przypuszczalnego domyślnego języka tekstu na stronie. Jest to jednak rozwiązanie służące wyłącznie zachowaniu zgodności wstecznej i nie należy już go stosować. Wystarczy użyć atrybutu języka w znaczniku <code class="kw" translate="no">html</code>.</p>
+    </section>
+    
+
+
+
+<section id="internal_meta">
+<h3>Metadane wewnątrz dokumentu</h3>
+
+<p>Jedną z konsekwencji rezygnacji w HTML5 z elementu meta służącego do deklarowania języka jest brak oczywistego sposobu umieszczania metadanych o dokumencie w samym dokumencie. Teoretycznie byłoby to bardzo przydatne w systemach zarządzania treścią, procesach tłumaczeniowych i podobnych zastosowaniach. Tego rodzaju informacje można przekazywać w nagłówku HTTP (jak zobaczymy w następnej sekcji), jednak takie systemy i procesy zazwyczaj operują na dokumentach, które nie są przesyłane z serwera wraz z nagłówkiem HTTP, dlatego metadane wewnątrz dokumentu byłyby przydatne.</p>
+<p>Być może inne rozwiązanie, takie jak <a class="print" href="https://en.wikipedia.org/wiki/RDFa">RDFa</a>, umożliwi w przyszłości zapisywanie takich informacji.</p>
+<p>Strona <a rel="noopener" href="https://wiki.whatwg.org/wiki/MetaExtensions" class="external external-icon">MetaExtensions w wiki WHATWG</a> zawiera rozszerzoną listę wartości, które można stosować jako wartość atrybutu <code class="kw" translate="no">name</code> elementu <code class="kw" translate="no">meta</code>, choć żadna z nich nie została jeszcze formalnie zaakceptowana. Jedną z takich wartości jest <code translate="no">dc.language</code>, służąca do zapisywania informacji o języku zgodnie z notacją <a class="print" href="https://en.wikipedia.org/wiki/Dublin_Core">Dublin Core</a>.</p>
+<figure class="example">
+<p><img src="../icons//dontcopy.png" alt="Nie używaj tego" title="Nie używaj tego" class="dontuse"> <code class="language-html">&lt;meta name="dc.language" content="en"&gt;</code></p>
+</figure>
+<p>Nie jest jednak jasne, czy informacje te są w ogóle wykorzystywane przez przeglądarki ani w jakim stopniu korzystają z nich inne aplikacje. Strona WHATWG zaleca stosowanie zamiast tego atrybutu <code class="kw" translate="no">lang</code>. Zalecenie to jest właściwe w odniesieniu do deklarowania języka na potrzeby przetwarzania tekstu, ale nie uwzględnia możliwości wykorzystania tych informacji jako metadanych o stronie jako całości.</p>
+</section>
+</section>
+
+
+<section id="endlinks">
+<h2>Dowiedz się więcej</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+<ul id="full-links">
+    <li>
+      <p>Dopiero zaczynasz? <a href="https://www.w3.org/International/getting-started/language"><cite>Język w sieci</cite></a></p>
+    </li>
+    <li>
+      <p>Poradnik: <a href="https://www.w3.org/International/tutorials/language-decl/"><cite>Praca z językiem w HTML</cite></a></p>
+    </li>
+    <li>
+      <p><cite>Tworzenie stron internetowych</cite></p>
+      <ul>
+      <li><a href="https://www.w3.org/International/techniques/authoring-html?open=language">Język</a></li>
+      <li><a href="https://www.w3.org/International/techniques/authoring-html?open=language&open=primarylanguage">Deklarowanie metadanych o językach docelowych odbiorców</a></li>
+      <li><a href="https://www.w3.org/International/techniques/authoring-html?open=language&open=textprocessing">Deklarowanie domyślnego języka strony</a></li>
+      </ul>
+    </li>
+</ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>
