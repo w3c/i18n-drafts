@@ -98,8 +98,10 @@
       var stats = statsFor(language.code);
       var option = document.createElement('option');
       option.value = language.code;
-      option.textContent =
-        language.name + ' — ' + stats.translated + ' of ' + pages.length + ' pages translated';
+      // Option text can't contain markup, so keep the name in a bidi isolate;
+      // otherwise right-to-left names pull the numbers out of order.
+      option.textContent = isolate(language.name) + ' — ' + stats.translated + ' of ' +
+        pages.length + ' pages translated';
       select.appendChild(option);
     });
   }
@@ -118,7 +120,7 @@
     var stats = statsFor(language);
 
     summary.textContent =
-      languageName +
+      isolate(languageName) +
       ': ' +
       stats.translated +
       ' of ' +
@@ -204,7 +206,7 @@
 
     if (groups.size === 0) {
       missingContainer.appendChild(
-        note('Every listed page has been translated into ' + nameOf(language) + '.')
+        note('Every listed page has been translated into ' + isolate(nameOf(language)) + '.')
       );
       return;
     }
@@ -428,6 +430,13 @@
       return item.code === language;
     })[0];
     return match ? match.name : language;
+  }
+
+  // Wrap a language name in first-strong isolates (the character equivalent of
+  // <bdi dir="auto">) so right-to-left names don't reorder the LTR text around
+  // them in plain-text contexts such as <option>.
+  function isolate(text) {
+    return '\u2068' + text + '\u2069';
   }
 
   function languageFromUrl() {
