@@ -46,13 +46,13 @@ s.currLang = {
   'th':'Tiếng Thái',
   'tr':'Tiếng Thổ Nhĩ Kỳ',
   'uk':'Tiếng U-crai-na',
-  'vi':'Tiếng Anh',
+  'vi':'Tiếng Việt',
   'zh-hans':'Tiếng Trung Quốc (Giản thế)',
   'zh-hant':'Tiếng Trung Quốc (Phồn thế)'
 }
 
 // cookie message, appears when changing languages
-// this text needs to be copied to javascript/doc-structure/article-dt.js
+// generated from data/languages.json by `npm run languages:generate` — edit the cookieMessage there
 s.cookieMsg = "If you let the browser set a cookie, you will continue to see W3C Internationalization Activity pages (where available) in the language you chose. Do you want to set the cookie?"
 
 // skip navigation link

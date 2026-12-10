@@ -1,6 +1,6 @@
 var trans = { }
 
-trans.versions = ['en', 'es', 'fr', 'it', 'zh-hans'];
+trans.versions = ['en', 'es', 'fr', 'it', 'pl', 'zh-hans'];
 
 trans.outofdatetranslations = [];
 

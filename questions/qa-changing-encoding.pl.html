@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Jak zmienić kodowanie strony HTML na UTF-8</title>
+<meta name="description" content="Jak zmienić kodowanie moich stron HTML na Unicode/UTF-8?">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/' // the path to this file, not including /International or the file name
+f.filename = 'qa-changing-encoding' // the file name WITHOUT extensions
+f.authors = 'Richard Ishida, W3C' // author(s) and affiliations
+f.previousauthors = '' // as above
+f.modifiers = '' // people making substantive changes, and their affiliation
+f.searchString = 'qa-changing-encoding' // blog search string - usually the filename without extensions
+f.firstPubDate = '2005-08-26' // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2016-05-21', time:'11:32'}  // date and time of latest substantive changes to this document
+f.status = 'published'  // should be one of draft, review, published, notreviewed or obsolete
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-11-25', time:'16:35'} // date and time of latest edits to this document/translation
+f.contributors = '' // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+f.sources = '' // describes sources of information
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'characters'
+
+f.additionalLinks = ''
+</script>
+<script src="qa-changing-encoding-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../style/article-2022.css">
+<link rel="copyright" href="#copyright">
+
+<script src="../javascript/prism.js"></script>
+<link rel="stylesheet" href="../style/prism.css">
+</head>
+
+<body>
+<header>
+  <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+  
+  <h1>Jak zmienić kodowanie strony HTML na UTF-8</h1>
+</header>
+
+
+<div>
+<div id="audience">
+<div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+</div>
+</div>
+  
+ 
+
+<p>Wiesz już, że <a href="/International/questions/qa-choosing-encodings#useunicode">warto</a> stosować Unicode
+  (UTF-8) na swoich stronach zamiast starszego <a href="https://www.w3.org/International/questions/qa-what-is-encoding">kodowania znaków</a> takiego jak Latin1 (Windows 1252 lub ISO 8859-1) czy Shift_JIS. Wiesz też, że <a
+				href="/International/questions/qa-who-uses-unicode">inni już to robią</a>, ale nie masz pewności, jak to zrobić. </p>
+<p>Ten artykuł pomoże Ci zmienić kodowanie znaków strony HTML na UTF-8.</p>
+
+
+
+
+<section id="answer">
+<h2>Odpowiedź</h2>
+  <p>Poniżej przedstawiamy najważniejsze informacje potrzebne do zmiany kodowania prostej strony na kodowanie znaków Unicode. Jeśli potrzebujesz
+    szczegółowych informacji na temat któregoś z kroków, skorzystaj z odnośników do innych artykułów w tym serwisie. </p>
+<p class="info" style="margin-top: 2em;">Znacznie bardziej szczegółowe wskazówki dotyczące przechodzenia na Unicode w przypadku złożonych witryn, oprogramowania i danych znajdziesz w artykule <a href="https://www.w3.org/International/articles/unicode-migration/">Migracja do Unicode</a>.</p>
+    
+    <section id="savedata">
+<h3>Krok 1: Zapisz dane w kodowaniu UTF-8</h3>
+    <p>Nie wystarczy zmienić deklaracji na stronach tak, aby wskazywały kodowanie UTF-8. Musisz upewnić się, że
+      dane są rzeczywiście zakodowane, <strong>czyli zapisane</strong>, w UTF-8. </p>
+    <p>Jeśli edytujesz pliki ręcznie, skorzystaj z opcji edytora, aby zapisać plik w UTF-8 zamiast w dotychczasowym kodowaniu. Jeśli generujesz pliki za pomocą skryptów i baz danych, upewnij się, że dane są w razie potrzeby konwertowane, a w środowisku wykonywania skryptów ustawiono właściwe parametry.</p>
+    <p>Pamiętaj, że może być konieczne upewnienie się, że dane <a href="/International/questions/qa-utf8-bom">nie zawierają sygnatury UTF-8</a>,
+      znanej również jako znacznik kolejności bajtów (BOM).</p>
+  </section>
+  
+  <section id="declare">
+<h3>Krok 2: Zadeklaruj kodowanie na stronie</h3>
+    <p>Należy <a href="/International/questions/qa-html-encoding-declarations">zmienić deklarację kodowania znaków</a> na
+      stronie (lub dodać ją, jeśli jeszcze jej nie ma).</p>
+    <p>W najprostszej postaci deklaracja wygląda następująco i powinna znajdować się na początku elementu <code class="kw" translate="no">head</code> w kodzie HTML.</p>
+    <figure class="example">
+    <pre><code class="language-html" translate="no">&lt;meta charset=&quot;utf-8&quot;&gt;</code></pre>
+    </figure>
+  </section>
+  
+  <section id="server">
+<h3>Krok 3: Upewnij się, że serwer działa prawidłowo</h3>
+    <p>Mimo że dane są zapisane w UTF-8 i kodowanie zostało zadeklarowane na stronie, serwer może nadal przesyłać stronę wraz z <a href="/International/articles/definitions-characters/#httpheader">nagłówkiem HTTP</a> wskazującym inne kodowanie.</p>
+    <p>Sprawdź to, wpisując adres URL strony w poniższym formularzu. Przeniesie Cię on do narzędzia <a href="https://validator.w3.org/i18n-checker/">Internationalization Checker</a> (narzędzia do sprawdzania internacjonalizacji). W tabeli odszukaj wiersz <samp>HTTP Content-Type</samp>, w sekcji <samp>Character Encoding</samp>, i sprawdź, czy widnieje tam <samp>UTF-8</samp> lub <samp>No encoding information found</samp> (nie znaleziono informacji o kodowaniu).</p>
+    <form action="https://validator.w3.org/i18n-checker/check" method="get">
+    <p><input type="text" name="uri" style="width:70%;min-width: 10em;"> <button type="submit">Sprawdź</button></p>
+    </form>
+    <p>Jeśli nagłówek HTTP Content-Type wskazuje kodowanie inne niż UTF-8, musisz <a href="/International/O-HTTP-charset">podjąć kroki, aby to poprawić</a>, ponieważ deklaracja w nagłówku HTTP ma pierwszeństwo przed informacjami zawartymi na stronie.</p>
+    <p>Do zmiany kodowania przesyłanego w nagłówku HTTP potrzebne są uprawnienia administratora serwera, choć może się okazać, że możesz zrobić to samodzielnie, nawet jeśli udostępniasz pliki za pośrednictwem dostawcy usług internetowych. Skonsultuj się z administratorem serwera. Zapoznaj się z opisem <a href="/International/questions/qa-htaccess-charset">jednego ze
+      sposobów wykonania tej operacji na serwerze Apache</a>.</p>
+  </section>
+</section>
+
+
+<section id="endlinks">
+<h2>Dowiedz się więcej</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+<ul id="full-links">
+    <li>
+      <p>Od czego zacząć? <a href="/International/getting-started/characters"><cite>Wprowadzenie do zestawów znaków i kodowań</cite></a></p>
+    </li>
+    <li>
+      <p>Samouczek: <a href="/International/tutorials/tutorial-char-enc/"><cite>Obsługa kodowania znaków w HTML i CSS</cite></a></p>
+    </li>
+    <li>
+      <p><a href="/International/articles/unicode-migration/"><cite>Migracja do Unicode</cite></a> Znacznie bardziej szczegółowy artykuł o przechodzeniu na Unicode w oprogramowaniu i danych.</p>
+    </li>
+    <li>
+      <p><cite>Tworzenie stron internetowych</cite></p>
+      <ul>
+        <li><a href="/International/techniques/authoring-html#charset">Znaki</a></li>
+        <li><a href="/International/techniques/authoring-html#changing">Zmiana kodowania na UTF-8</a> </li>
+      </ul>
+  </ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>

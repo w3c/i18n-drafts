@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Deklarowanie kodowania znaków w CSS</title>
+<meta name="description" content="Jak zadeklarować kodowanie znaków arkusza stylów CSS?">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/' // the path to this file, not including /International or the file name
+f.filename = 'qa-css-charset' // the file name WITHOUT extensions
+f.authors = 'Richard Ishida, W3C' // author(s) and affiliations
+f.previousauthors = 'Russ Rolfe, Microsoft Corporation' // as above
+f.modifiers = '' // people making substantive changes, and their affiliation
+f.searchString = 'qa-css-charset' // blog search string - usually the filename without extensions
+f.firstPubDate = '2003-09-24' // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2014-03-31', time:'19:54'}  // date and time of latest substantive changes to this document
+f.status = 'published'  // should be one of draft, review, published, notreviewed or obsolete
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-11-25', time:'15:56'} // date and time of latest edits to this document/translation
+f.contributors = 'Zack Weinberg, Simon Sapin, Gunnar Bittersmann' // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+f.sources = '' // describes sources of information
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'characters'
+
+f.additionalLinks = ''
+</script>
+<script src="qa-css-charset-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../style/article-2022.css">
+<link rel="copyright" href="#copyright"/>
+</head>
+
+<body>
+<header>
+  <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+  
+  <h1>Deklarowanie kodowania znaków w CSS</h1>
+</header>
+
+
+  <div id="audience">
+    <!--p><span id="intendedAudience" class="leadin">Docelowi odbiorcy:</span> 
+    Programiści CSS, kierownicy projektów internetowych i wszyscy, którzy chcą wiedzieć, jak zadeklarować kodowanie znaków pliku CSS.</p-->
+    <div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+    </div>
+
+<section id="question">
+  <h2>Pytanie</h2>
+    <p class="question">Jak zadeklarować kodowanie znaków arkusza stylów <abbr title="Kaskadowe arkusze stylów">CSS</abbr>?</p>
+
+  <p>Jeśli plik CSS zawiera tekst spoza zakresu ASCII, na przykład znaki spoza ASCII w nazwach czcionek, wartościach właściwości <code class="kw" translate="no">content</code>, selektorach itp., należy upewnić się, że parser CSS potrafi prawidłowo przekształcić bajty w znaki, aby poprawnie interpretować kod CSS. W tym artykule opisano, jak to zrobić.</p>
+</section>
+
+
+<section id="nutshell">
+    <h2 id="quickanswer">Krótka odpowiedź</h2>
+  <p>Należy zawsze stosować UTF-8 jako kodowanie znaków arkuszy stylów i stron HTML oraz deklarować to kodowanie w HTML. W takim przypadku nie trzeba deklarować oddzielnie kodowania arkusza stylów.</p>
+  <p>Inne rozwiązania są potrzebne tylko wtedy, gdy arkusz stylów zawiera znaki spoza ASCII i z jakiegoś powodu nie można założyć, że kodowanie HTML i powiązanego arkusza stylów jest takie samo. W takim przypadku należy użyć <code class="kw" translate="no">@charset</code> lub nagłówków HTTP do zadeklarowania kodowania. (Jeśli pliki HTML i CSS mają to samo kodowanie, najnowsze wersje głównych przeglądarek zastosują kodowanie pliku HTML do arkusza stylów CSS).</p>
+</section>
+
+
+<section id="detail">
+<h2>Szczegóły</h2>
+
+  <section id="atcharset">
+<h3>Używanie <code class="kw" translate="no">@charset</code></h3>
+    <p>Jak wspomniano powyżej, należy stosować tę metodę tylko wtedy, gdy arkusz stylów i odwołujący się do niego plik HTML mają różne kodowania.</p>
+    <p>Należy pamiętać, że choć deklaracja <code class="kw" translate="no">@charset</code> wygląda jak reguła CSS rozpoczynająca się od znaku @, podczas wykrywania kodowania znaków nie jest interpretowana jako taka reguła. Skuteczna jest wyłącznie <em>dokładna sekwencja bajtów</em>, rozpoczynająca się od pierwszego bajtu arkusza stylów. Wszelkie odstępstwa, nawet te dopuszczalne w zwykłej regule o tej samej składni, są ignorowane bez ostrzeżenia.</p>
+    <p>Aby określić kodowanie znaków w arkuszu stylów, należy umieścić na samym początku pliku następującą sekwencję bajtów, z wyjątkiem zmiennej <var class="kw" translate="no">charset-name</var>, stosując jeden bajt na znak.</p>
+    <figure class="example"> <code>@charset "<var>charset-name</var>";</code> </figure>
+    <p>W nazwie <var class="kw" translate="no">charset-name</var> wielkość liter nie ma znaczenia, jednak w nowych arkuszach stylów zawsze należy stosować <code class="kw" translate="no">utf-8</code>. Jeśli naprawdę nie można użyć UTF-8 w arkuszu stylów, zobacz poniższą sekcję <a href="#nonutf8">Praca z kodowaniami innymi niż UTF-8</a>.</p>
+    <p>W zewnętrznym arkuszu stylów może wystąpić tylko jedna sekwencja bajtów <code class="kw" translate="no">@charset</code> i musi ona znajdować się na samym początku dokumentu. Nie mogą jej poprzedzać żadne znaki, nawet komentarze.</p>
+    <div class="note"><b>Uwaga!</b> Samo umieszczenie <code>@charset "utf-8";</code> na początku arkusza stylów nie wystarczy – należy również <strong>zapisać</strong> arkusz stylów w kodowaniu UTF-8. (Zobacz <a href="/International/questions/qa-choosing-encodings#applyingencoding">Stosowanie kodowania w treści</a>).</div>
+    <p><strong>Ważne:</strong> Ponieważ nagłówek HTTP ma wyższy priorytet niż deklaracja <code class="kw">@charset</code> w dokumencie, należy zawsze uwzględnić, czy kodowanie znaków zostało już zadeklarowane w nagłówku HTTP. Jeśli tak, <code class="kw">@charset</code> musi deklarować to samo kodowanie i będzie mieć znaczenie tylko wtedy, gdy arkusz stylów jest odczytywany bez nagłówków HTTP (np. z dysku lokalnego).</p>
+    <p>Indeks technik zawiera <a href="/International/techniques/authoring-html#checkenc">zestaw odnośników</a> pomocnych w ustaleniu, czy deklaracja jest przesyłana w nagłówku HTTP.</p>
+  </section>
+
+
+
+
+<section id="bom">
+<h3>A co ze znacznikiem kolejności bajtów?</h3>
+    <p><a href="http://www.w3.org/TR/css-syntax-3/#input-byte-stream">Specyfikacja CSS3 Syntax określa</a>, że jeśli na początku pliku znajduje się <a class="termref" href="/International/questions/qa-byte-order-mark#bomwhat">znacznik kolejności bajtów</a> UTF-8, przeglądarka powinna odczytać arkusz stylów jako UTF-8 niezależnie od innych deklaracji. Niestety w chwili pisania tego artykułu przeglądarki nie obsługują tego w jednolity sposób – Internet Explorer 10 i 11 nadal nadają wyższy priorytet nagłówkowi HTTP i deklaracji <code class="kw" translate="no">@charset</code>.</p>
+    <p>Dlatego na razie należy polegać na deklaracjach <code class="kw" translate="no">@charset</code> lub nagłówkach HTTP. Pierwsza metoda ma dodatkową zaletę: pozwala osobom przeglądającym kod źródłowy ustalić kodowanie arkusza stylów. Znacznik kolejności bajtów jest niewidoczny.</p>
+    <p>Dowiedz się więcej <a href="/International/questions/qa-byte-order-mark">o znaczniku kolejności bajtów</a>.</p>
+  </section>
+
+
+
+
+<section id="http">
+<h3>Używanie HTTP</h3>
+    <div class="sidenoteGroup">
+      <p>Gdy przeglądarka pobiera arkusz stylów, serwer może przesyłać domyślną deklarację kodowania znaków w nagłówku HTTP <code class="kw" translate="no">Content-Type</code>, ale nie musi tego robić. Poniższy wiersz odpowiedzi HTTP wskazuje, że plik jest zakodowany w UTF-8.</p>
+      <figure class="example"> <code>Content-Type: text/css; charset=utf-8 </code></figure>
+      <aside class="sideinfonote">
+        <p class="info">Indeks technik zawiera <a href="/International/techniques/authoring-html#checkenc">zestaw odnośników</a> pomocnych w ustaleniu, czy deklaracja jest przesyłana w nagłówku HTTP. Więcej informacji o określaniu kodowania w HTTP można znaleźć w artykule <a href="/International/O-HTTP-charset"><cite>Ustawianie parametru charset w HTTP</cite></a>.</p>
+      </aside>
+    </div>
+    <p>Serwer może udostępniać arkusz stylów z niepożądaną deklaracją kodowania, wynikającą z domyślnych lub szczegółowych ustawień serwera, albo bez deklaracji kodowania, mimo że jest ona potrzebna. Można to zmienić dla całego serwera lub określonego pliku bądź grupy plików, zmieniając ustawienia serwera (globalnie lub lokalnie) albo stosując odpowiedni kod w skryptach, np. PHP.</p>
+    <p>W przypadku konfliktu deklaracja w nagłówku HTTP zawsze ma pierwszeństwo przed deklaracją w dokumencie, z wyjątkiem przeglądarek, w których pierwszeństwo ma znacznik kolejności bajtów.</p>
+    <p>Zalecamy jednak, aby w przypadku konieczności użycia deklaracji HTTP do określenia właściwego kodowania umieścić również deklarację <code class="kw" translate="no">@charset</code> w arkuszu stylów. Dzięki temu kodowanie będzie nadal znane, jeśli arkusz stylów zostanie użyty lokalnie lub przeniesiony, np. w celu testowania lub edycji.</p>
+  </section>
+</section>
+
+
+
+
+<section id="additionalinfo">
+<h2>Informacje dodatkowe</h2>
+  <p>Większość osób nie będzie potrzebowała informacji zawartych w tej sekcji. Zamieszczono je dla kompletności.</p>
+
+
+
+<section id="nonutf8">
+<h3>Praca z kodowaniami innymi niż UTF-8</h3>
+    <div class="sidenoteGroup">
+      <p>Tę sekcję należy przeczytać tylko wtedy, gdy naprawdę nie można zapisać arkusza stylów w UTF-8.</p>
+      <aside class="sideinfonote">
+        <p class="info">Należy zauważyć, że chociaż nazwy występujące w przywołanych tutaj dokumentach są zwykle określane jako nazwy <dfn>charset</dfn>, w rzeczywistości odnoszą się do kodowań, a nie zestawów znaków. Na przykład zestaw znaków Unicode (czyli jego repertuar) można zakodować za pomocą trzech różnych schematów kodowania.</p>
+      </aside>
+    </div>
+    <p>Do niedawna miejscem, w którym można było znaleźć nazwy kodowań, był <a href="http://www.iana.org/assignments/character-sets">rejestr IANA</a>. Rejestr IANA często zawiera kilka nazw tego samego kodowania. W takim przypadku należy używać nazwy oznaczonej jako preferowana (ang. preferred).</p>
+    <p>Nowa specyfikacja <a href="https://encoding.spec.whatwg.org/"><cite>Encoding</cite></a> udostępnia listę sprawdzoną pod kątem rzeczywistych implementacji w przeglądarkach. Listę tę można znaleźć w tabeli w sekcji <a href="https://encoding.spec.whatwg.org/#encodings">Encodings</a>. Najlepiej używać nazw z lewej kolumny tej tabeli.</p>
+    <p><strong>Uwaga:</strong> obecność nazwy w którymkolwiek z tych źródeł nie oznacza jednak, że stosowanie danego kodowania jest właściwe. Niektóre kodowania są problematyczne. Jeśli naprawdę nie można użyć UTF-8, należy dokładnie zapoznać się z zaleceniami zawartymi w artykule <a href="/International/questions/qa-choosing-encodings"><cite>Wybór i stosowanie kodowania znaków</cite></a>.</p>
+  </section>
+
+
+
+
+
+
+<section id="charsetlink">
+<h3>Atrybut <code class="kw" translate="no">charset</code> elementu <code class="kw" translate="no">link</code></h3>
+    <p>Specyfikacja HTML 4.01 opisuje atrybut <span class="kw">charset</span>, który można dodać do elementu <span class="kw">link</span>, aby wskazać kodowanie dokumentu, do którego prowadzi odnośnik. Jednak specyfikacja HTML5 uznaje obecnie stosowanie tego atrybutu w elemencie <span class="kw">link</span> za <a href="http://www.w3.org/TR/html5/obsolete.html#attr-link-charset">przestarzałe</a>, dlatego nie należy go używać.</p>
+  </section>
+</section>
+
+
+
+
+<section id="endlinks">
+<h2>Dalsza lektura</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+<ul id="full-links">
+    <li>
+      <p>Dopiero zaczynasz? <a href="/International/getting-started/characters"><cite>Wprowadzenie do zestawów znaków i kodowań</cite></a></p>
+    </li>
+    <li>
+      <p>Samouczek: <a href="/International/tutorials/tutorial-char-enc/"><cite>Obsługa kodowania znaków w HTML i CSS</cite></a></p>
+    </li>
+    <li>
+      <p>Powiązane odnośniki: <cite>Tworzenie stron internetowych</cite></p>
+      <ul>
+        <li><a href="/International/techniques/authoring-html#charset">Znaki</a></li>
+        <li><a href="/International/techniques/authoring-html#css">Deklarowanie kodowania znaków w arkuszu stylów CSS</a></li>
+      </ul>
+    </li>
+    <li>
+      <p>Powiązane odnośniki: <cite>Konfigurowanie serwera</cite></p>
+      <ul>
+        <li><a href="/International/techniques/server-setup#charset">Znaki</a></li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>

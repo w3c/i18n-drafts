@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Deklarowanie języka w HTML</title>
+<meta content="Jak określić język treści na stronie HTML?" name="description">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/'; // the name of the directory this file is in
+f.filename = 'qa-html-language-declarations'; // the file name WITHOUT extensions
+f.authors = 'Richard Ishida, W3C'; // author(s) and affiliations
+f.previousauthors = ''; // as above
+f.modifiers = ''; // people making substantive changes, and their affiliation
+f.searchString = 'article-qa-html-language-declarations'; // blog search string - usually the filename without extensions
+f.firstPubDate = '2011-09-15'; // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2021-06-23', time:'16:14'}  // date and time of latest substantive changes to this document
+f.status = 'published';  // should be one of draft, review, published, or notreviewed
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-11-30', time:'17:51'} // date and time of latest edits to this document/translation
+f.contributors = ''; // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>'; // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'language';
+
+f.additionalLinks = ''
+</script>
+<script src="qa-html-language-declarations-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link href="../style/article-2022.css" rel="stylesheet">
+<link href="#copyright" rel="copyright">
+<script src="../javascript/prism.js"></script>
+<link href="../style/prism.css" rel="stylesheet">
+</head>
+<body>
+<header>
+<nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+<h1>Deklarowanie języka w HTML</h1>
+</header>
+<div id="audience">
+<div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script></div>
+<section id="question">
+<h2>Pytanie</h2>
+<p class="question">Jak określić język treści na stronie HTML?</p>
+<p>Na tej stronie opisano, jak oznaczyć stronę HTML, aby zawierała informacje o swoim języku. Na początku przedstawiono ogólne podsumowanie, a w kolejnych sekcjach podano dodatkowe szczegóły.</p>
+</section>
+<section id="nutshell">
+<h2 id="quickanswer">Krótka odpowiedź</h2>
+<p>Zawsze używaj atrybutu języka w znaczniku <code class="kw" translate="no">html</code>, aby zadeklarować domyślny język tekstu na stronie. Jest on dziedziczony przez wszystkie pozostałe elementy. Na przykład:</p>
+<figure class="example">
+<p><code class="language-html">&lt;html lang="en"&gt;</code></p>
+</figure>
+<p>Zwróć uwagę, że należy używać elementu <code class="kw" translate="no">html</code>, a nie elementu <code class="kw" translate="no">body</code>, ponieważ element <code class="kw" translate="no">body</code> nie obejmuje tekstu znajdującego się w elemencie <code class="kw" translate="no">head</code> dokumentu.</p>
+<p>Jeżeli strona zawiera treść w innym języku, dodaj atrybut języka do elementu otaczającego tę treść. Pozwoli to inaczej ją stylizować lub przetwarzać. Na przykład:</p>
+<figure class="example">
+<p><code class="language-html">&lt;p&gt;The title is "&lt;span lang="fr"&gt;Le Bon Usage&lt;/span&gt;".</code></p>
+</figure>
+<p>Używaj atrybutu <code class="kw" translate="no">lang</code> w przypadku stron udostępnianych jako HTML. (W przypadku stron udostępnianych jako XML, w tym dokumentów XHTML 1.x i dokumentów poliglotycznych HTML5, zobacz <a href="#attributes">Wybieranie właściwego atrybutu</a>.)</p>
+<p>Używaj znaczników języka z <a class="print" href="https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry"><cite>rejestru podznaczników języka IANA</cite></a>. Podznaczniki możesz znaleźć za pomocą nieoficjalnego narzędzia <a class="print" href="https://r12a.github.io/app-subtags/">Language Subtag Lookup</a>. (<a href="#langvalues">więcej</a>)</p>
+<p>W niektórych fragmentach kodu możesz napotkać problem. Jeżeli element <code class="kw" translate="no">title</code> zawiera tekst wielojęzyczny, nie można oznaczyć jego fragmentów jako tekstu w różnych językach, ponieważ atrybut <code class="kw" translate="no">title</code> dopuszcza wyłącznie znaki, a nie znaczniki. To samo dotyczy różnych języków w wartościach atrybutów. Obecnie nie ma dobrego rozwiązania tego problemu.</p>
+<p>Używaj zagnieżdżonych elementów, gdy treść i wartości atrybutów tego samego elementu są w różnych językach. (<a href="#contentvsattribute">więcej</a>)</p>
+<p>Nigdy nie należy używać elementu <code class="kw" translate="no">meta</code> z atrybutem <code class="kw" translate="no">http-equiv</code> o wartości <code class="kw" translate="no">Content-Language</code> do wskazywania języka strony. W pewnych okolicznościach można jednak przekazywać informacje o języku w nagłówku HTTP, aby wskazać <em>docelowych odbiorców</em> strony. Niezależnie od tego, czy używasz nagłówka HTTP, zawsze deklaruj język tekstu na stronie za pomocą atrybutu języka w znaczniku <code class="kw" translate="no">html</code>. Więcej informacji znajdziesz w powiązanym artykule <a href="qa-http-and-lang">Nagłówki HTTP, <code class="kw" translate="no">meta</code> i informacje o języku</a>.</p>
+</section>
+<section id="details">
+<h2>Szczegóły</h2>
+<div class="sidenoteGroup">
+<p>W tej sekcji przedstawiono bardziej szczegółowe informacje na różne tematy związane z deklarowaniem języka w HTML.</p>
+<aside class="sideinfonote">
+<p class="info">Nie zapominaj również o używaniu atrybutu <code class="kw" translate="no">dir</code> w przypadku tekstu dwukierunkowego, na przykład w języku arabskim lub hebrajskim.</p>
+</aside>
+</div>
+<section id="contentvsattribute">
+<h3>Co zrobić, gdy treść elementu i wartości jego atrybutów są w różnych językach?</h3>
+<p>Czasami tekst w atrybucie i treść elementu są w różnych językach. Na przykład w prawym górnym rogu tego artykułu znajdują się odnośniki do jego wersji językowych. Tekst odnośnika wskazuje język strony docelowej w jej własnym języku, natomiast powiązany atrybut <code class="kw" translate="no">title</code> zawiera podpowiedź w języku bieżącej strony:</p>
+<figure> <img alt="Zrzut ekranu przedstawiający podpowiedź ze słowem „Spanish”, wyświetlaną przy tekście „Español” w dokumencie." src="qa-html-language-declarations-data/translation-title.en.png"></figure>
+<p>Jeżeli kod wygląda tak jak poniżej, atrybuty języka wskazują, że nie tylko treść, lecz także tekst atrybutu <code class="kw" translate="no">title</code> jest w języku hiszpańskim. Jest to oczywiście niepoprawne.</p>
+<figure class="example">
+<div class="badcode"><span><img alt=" " src="../icons/dontcopy.png"> Niepoprawny kod. Nie kopiuj!</span></div>
+<p><code class="language-html">&lt;a lang="es" title="Spanish"
+        href="qa-html-language-declarations.es"&gt;<span lang="es">Español</span>&lt;/a&gt;</code></p>
+</figure>
+<p>Zamiast tego przenieś atrybut zawierający tekst w innym języku do innego elementu, jak pokazano w tym przykładzie, w którym element <code class="kw" translate="no">a</code> w angielskiej wersji strony dziedziczy domyślne ustawienie <code class="kw" translate="no">en</code> elementu <code class="kw" translate="no">html</code>.</p>
+<figure class="example">
+<p><code class="language-html">&lt;a title="Spanish" href="qa-html-language-declarations.es"&gt;&lt;span lang="es"&gt;Español&lt;/span&gt;&lt;/a&gt;</code></p>
+</figure>
+</section>
+<section id="usingspan">
+<h3>Co zrobić, gdy nie ma elementu, do którego można dodać atrybut?</h3>
+<p>Jeżeli chcesz określić język pewnej treści, ale nie jest ona otoczona znacznikami, otocz ją elementem takim jak <code class="kw" translate="no">span</code>, <code class="kw" translate="no">bdi</code> lub <code class="kw" translate="no">div</code>. Oto przykład:</p>
+<figure class="example">
+<p><code class="language-html">&lt;p&gt;You'd say that in  Chinese as &lt;span lang="zh-Hans"&gt;中国科学院文献情报中心&lt;/span&gt;.&lt;/p&gt;</code></p>
+</figure>
+</section>
+<section id="langvalues">
+<h3>Wybieranie wartości atrybutów języka</h3>
+<p>Aby mieć pewność, że wszystkie programy klienckie rozpoznają właściwy język, należy stosować standardowe zasady określania wartości atrybutów języka. Należy również uwzględnić standardowy sposób oznaczania różnic dialektalnych, na przykład między amerykańską a brytyjską odmianą angielskiego, które znacznie różnią się pisownią i wymową.</p>
+<p>Zasady tworzenia wartości atrybutów języka opisano w specyfikacji IETF o nazwie <a class="print" href="https://www.rfc-editor.org/rfc/bcp/bcp47.txt">BCP 47</a>. Oprócz określenia sposobu używania prostych <span class="newterm">znaczników języka</span>, takich jak <code class="kw" translate="no">en</code> dla angielskiego lub <code class="kw" translate="no">fr</code> dla francuskiego, BCP 47 opisuje sposób tworzenia znaczników języka umożliwiających określanie dialektów regionalnych, systemów pisma i innych wariantów danego języka.</p>
+<div class="sidenoteGroup">
+<p>BCP 47 obejmuje zbiory kodów języków i krajów ISO, ale wykracza poza nie. Odpowiednich kodów należy szukać w <a class="print" href="https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry"><cite>rejestrze podznaczników języka IANA</cite></a>.</p>
+<aside class="sideinfonote">
+<p class="info">Nieoficjalne narzędzie <a class="print" href="https://r12a.github.io/app-subtags/">Language Subtag Lookup</a> zapewnia wygodny dostęp do rejestru IANA.</p>
+</aside>
+</div>
+<p class="info">Przystępne, a zarazem dość szczegółowe wprowadzenie do składni znaczników BCP 47 znajdziesz w artykule <a class="print" href="/International/articles/language-tags/"><cite>Znaczniki języka w HTML i XML</cite></a>. Pomoc w wyborze odpowiedniego znacznika spośród wielu możliwych znaczników i ich kombinacji znajdziesz w artykule <a class="print" href="/International/questions/qa-choosing-language-tags"><cite>Wybieranie znacznika języka</cite></a>.</p>
+</section>
+<section id="attributes">
+<h3>Wybieranie właściwego atrybutu</h3>
+<p>Jeżeli dokument jest dokumentem HTML (tj. jest udostępniany jako <code class="kw" translate="no">text/html</code>), użyj atrybutu <code class="kw" translate="no">lang</code>, aby określić język dokumentu lub fragmentu tekstu. Na przykład poniższy kod ustawia francuski jako język domyślny:</p>
+<figure class="example">
+<p><code class="language-html">&lt;html lang="fr"&gt;</code></p>
+</figure>
+<p>Udostępniając strony XHTML 1.x lub strony poliglotyczne jako <code class="kw" translate="no">text/html</code>, za każdym razem, gdy chcesz określić język, używaj łącznie atrybutu <code class="kw" translate="no">lang</code> <em>oraz</em> atrybutu <code class="kw">xml:lang</code>. Atrybut <code class="kw" translate="no">xml:lang</code> jest standardowym sposobem określania informacji o języku w XML. Upewnij się, że wartości obu atrybutów są identyczne.</p>
+<figure class="example">
+<p><code class="language-html">&lt;html lang="fr" xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml"&gt;</code></p>
+</figure>
+<p>Atrybut <code class="kw" translate="no">xml:lang</code> nie jest w istocie przydatny podczas przetwarzania pliku jako HTML, ale zastępuje atrybut <code class="kw" translate="no">lang</code> za każdym razem, gdy dokument jest przetwarzany lub udostępniany jako XML. Atrybut <code class="kw" translate="no">lang</code> jest dopuszczalny w składni XHTML i może być również rozpoznawany przez przeglądarki. Korzystając jednak z innych mechanizmów przetwarzania XML (takich jak funkcja <code class="kw" translate="no">lang()</code> w XSLT), nie można zakładać, że atrybut <code class="kw" translate="no">lang</code> zostanie rozpoznany.</p>
+<p>Jeżeli udostępniasz stronę jako XML (tj. używasz typu MIME takiego jak <code class="kw" translate="no">application/xhtml+xml</code>), atrybut <code class="kw" translate="no">lang</code> nie jest potrzebny. Wystarczy sam atrybut <code class="kw">xml:lang</code>.</p>
+<figure class="example">
+<p><code class="language-html">&lt;html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml"&gt;</code></p>
+</figure>
+</section>
+</section>
+<section id="additionalinfo">
+<h2>Dodatkowe informacje</h2>
+<p>Informacje w tej sekcji mogą być mniej przydatne, ale zamieszczono je dla kompletności.</p>
+<section id="metadata">
+<h3>Określanie metadanych dotyczących języka odbiorców</h3>
+<p><span style="margin-top: 6em;">Oprócz umieszczania atrybutu języka w znaczniku <code class="kw" translate="no">html</code> na stronie (co należy zawsze robić) można spotkać deklaracje języka w nagłówku HTTP (przesyłanym wraz ze stroną) lub w elementach <code class="kw" translate="no">meta</code>.</span></p>
+<p>Co istotne, deklaracja języka na stronie zawsze ma pierwszeństwo przed informacjami HTTP przy ustalaniu rzeczywistego języka tekstu, jednak informacje HTTP mogą dostarczać bardziej ogólnych informacji o <em>przeznaczeniu</em> zasobu. <span style="margin-top: 6em;">Nie zaleca się używania elementów <code class="kw" translate="no">meta</code> na stronie HTML do deklarowania języka</span>.</p>
+<p class="info">Informacje o <code class="kw" translate="no">Content-Language</code> w HTTP i w elementach <code class="kw" translate="no">meta</code> znajdziesz w artykule <a class="print" href="qa-http-and-lang"><cite>Nagłówki HTTP, <code class="kw" translate="no">meta</code> i informacje o języku</cite></a>.</p>
+</section>
+<section id="irrelevant">
+<h3>Kwestie niezwiązane z deklarowaniem języka</h3>
+<p>Dla kompletności warto wspomnieć o kilku innych kwestiach, które <strong>nie</strong> mają związku z tym zagadnieniem.</p>
+<p>Po pierwsze, nie można deklarować języka tekstu za pomocą CSS.</p>
+<p>Po drugie, deklaracja <code class="kw" translate="no">DOCTYPE</code>, od której powinien zaczynać się każdy plik HTML, może zawierać coś, co niektórzy uznają za deklarację języka. Deklaracja <code class="kw" translate="no">DOCTYPE</code> w poniższym przykładzie zawiera tekst EN, oznaczający język angielski. Wskazuje on jednak język <em>schematu</em> powiązanego z dokumentem i nie ma nic wspólnego z językiem samego dokumentu.</p>
+<figure class="example">
+<p><code class="language-html">&lt;!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"&gt;</code></p>
+</figure>
+<p>Po trzecie, czasami zakłada się, że informacje o języku naturalnym można wywnioskować z kodowania znaków. Kodowanie znaków nie pozwala jednak jednoznacznie zidentyfikować języka naturalnego: aby takie wnioskowanie było możliwe, <em>musi</em> istnieć jednoznaczne przyporządkowanie między kodowaniem a językiem, a takiego przyporządkowania nie ma. Na przykład jedno kodowanie znaków może służyć wielu językom: Latin 1 (ISO-8859-1) może kodować zarówno francuski, jak i angielski oraz wiele innych języków. Ponadto w obrębie jednego języka można stosować różne kodowania znaków, na przykład w arabskim można używać kodowań Windows-1256, ISO-8859-6 lub UTF-8.</p>
+<p>Wszystkie te przykłady kodowań straciły jednak obecnie znaczenie, ponieważ całą treść należy tworzyć w UTF-8, które obejmuje wszystkie języki poza najrzadziej występującymi w ramach jednego kodowania znaków.</p>
+<aside class="insideinfonote">
+<p class="info">W niektórych systemach pisma, takich jak arabski i hebrajski, wyświetlany tekst czyta się głównie od prawej do lewej, chociaż w obrębie tego tekstu liczby i tekst w innych systemach pisma są wyświetlane od lewej do prawej. Do ustalenia ogólnego kierunku od prawej do lewej potrzebne są znaczniki, takie jak atrybut <code class="kw" translate="no">dir</code>, a w niektórych sytuacjach znaczniki są konieczne do poprawnego wyświetlania tekstu dwukierunkowego. Nie można jednak tego osiągnąć za pomocą znaczników określających język.</p>
+</aside>
+<p>To samo dotyczy kierunku tekstu. Podobnie jak w przypadku kodowania i języka, nie zawsze istnieje jednoznaczne przyporządkowanie między językiem a systemem pisma, a tym samym kierunkiem tekstu. Na przykład język azerski można zapisywać zarówno pismem od prawej do lewej (arabskim), jak i od lewej do prawej (łacińskim lub cyrylicą), a kod języka <code class="kw" translate="no">az</code> może odnosić się do obu przypadków. Ponadto znaczniki kierunku tekstu stosowane wewnątrz wiersza umożliwiają przypisanie tekstowi różnych wartości, podczas gdy oznaczenie języka jest prostym przełącznikiem, który nie pozwala wykonać tych zadań.</p>
+</section>
+</section>
+<section id="endlinks">
+<h2>Dalsza lektura</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+<ul id="full-links">
+<li>
+<p>Dopiero zaczynasz? <a href="/International/getting-started/language"><cite>Język w sieci</cite></a></p>
+</li>
+<li>
+<p>Poradnik: <a href="/International/tutorials/language-decl/"><cite>Praca z językiem w HTML</cite></a></p>
+</li>
+<li>
+<p>Powiązane odnośniki: <cite>Tworzenie stron internetowych</cite></p>
+<ul>
+<li><a href="/International/techniques/authoring-html#language">Język</a></li>
+<li><a href="/International/techniques/authoring-html#textprocessing">Używanie atrybutów do deklarowania języka</a></li>
+<li><a href="/International/techniques/authoring-html#langvalues">Wybieranie wartości atrybutów języka</a></li>
+<li><a href="/International/techniques/authoring-html#indoclang">Oznaczanie zmian języka w dokumencie</a></li>
+</ul>
+</li>
+</ul>
+</section>
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>

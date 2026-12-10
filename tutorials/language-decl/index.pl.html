@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Praca z językiem w HTML (poradnik)</title>
+<meta name="description" content="Poradnik W3C dotyczący internacjonalizacji: jak deklarować język i korzystać z informacji o języku w plikach HTML">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'tutorials/language-decl'+'/'; // the name of the directory this file is in
+f.filename = 'index'; // the file name WITHOUT extensions
+f.authors = 'Richard Ishida, W3C'; // author(s) and affiliations
+f.previousauthors = ''; // as above
+f.modifiers = ''; // people making substantive changes, and their affiliation
+f.searchString = 'tutorial-language-decl'; // blog search string - usually the filename without extensions
+f.firstPubDate = '2005-05-22'; // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2015-06-03', time:'06:31'}  // date and time of latest substantive changes to this document
+f.status = 'published';  // should be one of draft, review, published, or notreviewed
+f.path = '../../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-11-30', time:'11:57'} // date and time of latest edits to this document/translation
+f.contributors = ''; // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+
+// TRANSLATORS should fill in this assignment:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>'; // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+
+f.breadcrumb = 'characters';
+</script>
+<script src="language-decl-data/translations.js"> </script>
+<script src="../../javascript/doc-structure/article-dt.js"> </script>
+<script src="../../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../../javascript/doc-structure/article-2022.js"> </script>
+<script src="../../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../../style/article-2022.css">
+<link rel="stylesheet" href="language-decl-data/local.css">
+<link rel="copyright" href="#copyright">
+
+<script src="../../javascript/prism.js"></script>
+<link rel="stylesheet" href="../../style/prism.css">
+</head>
+
+
+<body>
+<header>
+<nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+
+<h1>Praca z językiem w HTML (poradnik)</h1>
+</header>
+
+<div id="sidebarExtras">
+	<section>
+    	<h2 id="whyread" class="notoc">Dlaczego warto to przeczytać?</h2>
+        <p>Informacje o języku używanym na stronie są ważne ze względu na dostępność, stylizację, wyszukiwanie i inne kwestie. Ponadto informacje o języku, które zazwyczaj są przesyłane między agentem użytkownika a serwerem, mogą ułatwić użytkownikom nawigację oraz przystosowanie witryny do lokalizacji. Ten poradnik pomoże Ci wykorzystać możliwości dostępne obecnie i w niedalekiej przyszłości dzięki odpowiedniemu deklarowaniu informacji o języku.</p>
+      	</section>
+	<section id="objectives">
+     	<h2 class="notoc">Cele</h2>
+        <p>Po zapoznaniu się z tym poradnikiem powinieneś:</p>
+        <ul>
+          <li>wiedzieć, jak ustawić domyślny język strony oraz określić język treści na stronie napisanych w innym języku</li>
+          <li>rozumieć, czym metadane dotyczące przewidywanego języka odbiorców różnią się od języka samego tekstu i jakie ma to konsekwencje dla znaczników</li>
+          <li>umieć znaleźć informacje o tym, jak wybrać odpowiednie wartości atrybutów języka</li>
+          <li>wiedzieć, jak ustawić preferencje językowe przeglądarki</li>
+          <li>wiedzieć, jak stosować style na stronie w zależności od języka.</li>
+        </ul>
+      </section>
+	</div>
+
+
+
+      <div id="audience"> 
+            <p><span id="intendedAudience" class="leadin">Docelowi odbiorcy:</span> Twórcy kodu HTML, skryptów i arkuszy stylów CSS oraz wszyscy, którzy potrzebują wskazówek dotyczących deklarowania języka i korzystania z informacji o języku w HTML. Zakłada się podstawową znajomość HTML i CSS.</p>
+    <div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+        </div>
+
+<p>Ten poradnik gromadzi i porządkuje odnośniki do artykułów, które razem pomagają zrozumieć najważniejsze aspekty korzystania z informacji o języku podczas tworzenia kodu HTML i CSS.</p>
+
+
+
+<section id="nutshell">
+<h2 id="quicksummary">W skrócie</h2>
+<p>Zawsze dodawaj atrybut <code class="kw" translate="no">lang</code> do znacznika <code class="kw" translate="no">html</code>, aby ustawić domyślny język strony. </p>
+<div class="example">
+<p><code class="language-html">&lt;html lang=&quot;en&quot;&gt;</code></p>
+</div>
+<p>Jeśli jest to XHTML 1.x lub <a href="https://www.w3.org/TR/html-polyglot/#dfn-polyglot-markup">dokument poliglotyczny</a> HTML5 udostępniany jako XML, należy również użyć atrybutu <code class="kw" translate="no">xml:lang</code> (o tej samej wartości). Jeśli strona jest udostępniana wyłącznie jako XML, wystarczy użyć atrybutu <code class="kw" translate="no">xml:lang</code>.</p>
+<p>Nie używaj elementu <code class="kw" translate="no">meta</code> z atrybutem <code class="kw" translate="no">http-equiv</code> ustawionym na <code class="kw" translate="no">Content-Language</code>.</p>
+<p>Wybieraj podznaczniki z rejestru IANA (IANA Subtag Registry) i przestrzegaj reguł składni BCP 47, gdy używasz więcej niż samego podznacznika języka. Stosuj możliwie najkrótsze znaczniki języka.</p>
+<p>Używaj pseudoklasy <code class="kw" translate="no">:lang</code> w CSS, aby stosować style zależne od języka treści. </p>
+</section> 
+ 
+ 
+ 
+ 
+<section id="Slide0030">
+<h2>Dlaczego warto deklarować język?</h2>
+		  <p>Ta część poradnika wyjaśnia, dlaczego warto zapoznać się z jego dalszą treścią. Jeśli się spieszysz i chcesz jedynie wiedzieć, co zrobić, bez zagłębiania się w teorię, zacznij od sekcji <a href="#Slide0140">Jak deklarować język strony lub elementu</a>.</p>
+		  <p>Przeglądarki i inne aplikacje mogą wykorzystywać informacje o języku treści, aby dostarczać użytkownikom najbardziej odpowiednie informacje lub prezentować je w najbardziej odpowiedni sposób. Im więcej treści będzie miało poprawnie oznaczony język, tym bardziej użyteczne i powszechne staną się takie aplikacje. </p>
+<p><a href="/International/questions/qa-lang-why" class="maintitle print"><cite>Dlaczego warto używać atrybutu języka?</cite></a> zawiera przykłady zastosowań informacji o języku.</p>
+</section>
+
+
+
+
+<section id="Slide0140">
+<h2>Jak deklarować język strony lub elementu</h2>
+		  <p>Język tekstu na stronie należy określać za pomocą atrybutów języka. Niestety w niektórych formatach występuje więcej niż jeden taki atrybut, a kilka innych kwestii również wymaga wyjaśnienia. W tej sekcji omówiono różne możliwości: te, z których należy korzystać, oraz te, których należy unikać (i dlaczego). </p>
+		  <p><a href="/International/questions/qa-html-language-declarations" class="maintitle print"><cite>Deklarowanie języka w HTML</cite></a> przedstawia w skrócie, jak deklarować język za pomocą atrybutów.</p>
+<p><a href="/International/questions/qa-http-and-lang" class="maintitle print"><cite>Nagłówki HTTP, elementy meta i informacje o języku</cite></a> wyjaśnia, czym metadane językowe różnią się od rzeczywistego języka tekstu, oraz omawia zastosowanie Content-Language w nagłówkach HTTP i elementach meta.</p>
+</section>
+
+
+
+
+<section id="Slide0200">
+<h2>Praca ze znacznikami języka</h2>
+		  <p>W tej sekcji omówiono, jak wybierać i tworzyć znaczniki języka, czyli wartości atrybutów języka.</p>
+		  <p>Aby mieć pewność, że wszystkie agenty użytkownika rozpoznają wskazany język, należy stosować standardowe zasady określania wartości języka. Może być również konieczne uwzględnienie sposobu standardowego oznaczania różnic dialektalnych, np. między amerykańską a brytyjską odmianą języka angielskiego, które znacznie różnią się pod względem pisowni i wymowy.</p>
+  <p><a href="/International/articles/language-tags/" class="maintitle print"><cite>Znaczniki języka w HTML i XML </cite></a> opisuje składnię znaczników języka zgodnie ze specyfikacją BCP 47.</p>
+  <p><a href="/International/questions/qa-choosing-language-tags" class="maintitle print"><cite>Wybór znacznika języka</cite></a> zawiera praktyczne informacje o tym, jak spośród tysięcy dostępnych podznaczników wybrać odpowiednie do oznaczenia potrzebnego języka.</p>
+</section>
+
+
+
+
+<section id="browser">
+<h2>Ustawianie preferencji językowych przeglądarki</h2>
+<p>Gdy przeglądarka pobiera dokument z sieci, wysyła żądanie HTTP do serwera, na którym przechowywane są informacje. Wraz z żądaniem przeglądarka przesyła informacje o ustawionych preferencjach językowych. Preferencje te mogą decydować o tym, jakie treści otrzymasz w odpowiedzi. Dowiedz się, jak ustawić lub zmienić te preferencje.</p>
+  <p> <a href="/International/questions/qa-lang-priorities" class="maintitle print"><cite>Ustawianie preferencji językowych w przeglądarce</cite></a></p>
+</section>
+
+
+
+
+<section id="styling">
+<h2>Wykorzystanie informacji o języku do stylizacji dokumentu</h2>
+  <p>Często zachodzi potrzeba stosowania różnych stylów do tekstu w różnych językach (np. ustawień kroju pisma lub wysokości wiersza, różnych sposobów wyróżniania tekstu itp.). Jeśli język treści został określony za pomocą atrybutów, można wykorzystać zaawansowane selektory CSS do automatycznego stosowania różnych stylów w zależności od języka treści. Poniższy artykuł omawia różne sposoby realizacji tego zadania.</p>
+  <p> <a href="/International/questions/qa-css-lang" class="maintitle print"><cite>Stylizacja za pomocą atrybutów języka</cite></a></p>
+</section>
+
+
+<section id="endlinks">
+<h2>Dowiedz się więcej</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+	<ul id="full-links">
+	  <li>
+	    <p>Od czego zacząć? <a href="/International/getting-started/language"><cite>Język w sieci</cite></a></p>
+      </li>
+	<li>
+      <p><cite>Tworzenie stron internetowych</cite></p>
+      <ul>
+        <li><a href="/International/techniques/authoring-html#language">Język</a></li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>
