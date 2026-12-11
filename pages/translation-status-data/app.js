@@ -119,9 +119,7 @@
       var stats = statsFor(language.code);
       var option = document.createElement('option');
       option.value = language.code;
-      // Option text can't contain markup, so keep the name in a bidi isolate;
-      // otherwise right-to-left names pull the numbers out of order.
-      option.textContent = isolate(language.name) + ' — ' + stats.translated + ' of ' +
+      option.textContent = labelOf(language.code) + ' — ' + stats.translated + ' of ' +
         pages.length + ' pages translated';
       select.appendChild(option);
     });
@@ -129,7 +127,6 @@
 
   function render() {
     var language = state.language;
-    var languageName = nameOf(language);
 
     // Don't leave two empty sections above the coverage table.
     setSectionsVisible(Boolean(language));
@@ -144,7 +141,7 @@
     var stats = statsFor(language);
 
     summary.textContent =
-      isolate(languageName) +
+      labelOf(language) +
       ': ' +
       stats.translated +
       ' of ' +
@@ -232,7 +229,7 @@
 
     if (groups.size === 0) {
       missingContainer.appendChild(
-        note('Every listed page has been translated into ' + isolate(nameOf(language)) + '.')
+        note('Every listed page has been translated into ' + labelOf(language) + '.')
       );
       return;
     }
@@ -296,6 +293,9 @@
       link.dir = 'auto';
       link.textContent = row.language.name;
       nameCell.appendChild(link);
+      // Add the tag for readers who don't recognise the language name. It sits
+      // outside the link so it isn't marked as text in that language.
+      nameCell.appendChild(document.createTextNode(' (' + row.language.code + ')'));
 
       var numberCells = [row.stats.translated, row.stats.updates, row.stats.missing].map(function (value) {
         var numberCell = cell(String(value));
@@ -479,6 +479,17 @@
       return item.code === language;
     })[0];
     return match ? match.name : language;
+  }
+
+  // A plain-text label for a language: its name in a bidi isolate, followed by
+  // the tag, so readers who don't recognise the name still know which language
+  // it is.
+  function labelOf(language) {
+    var name = nameOf(language);
+    if (!name || name === language) {
+      return language;
+    }
+    return isolate(name) + ' (' + language + ')';
   }
 
   // Wrap a language name in first-strong isolates (the character equivalent of
