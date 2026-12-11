@@ -54,6 +54,8 @@
   var coverageContainer = document.getElementById('tstatus-coverage');
   var generatedNote = document.getElementById('tstatus-generated');
 
+  var LIST_SECTIONS = ['tstatus-updates-section', 'tstatus-missing-section'];
+
   var state = { language: '' };
 
   if (!select || !summary || !updatesContainer || !missingContainer || !coverageContainer) {
@@ -91,7 +93,26 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  // The table of contents is built after this script runs, so hide its entries
+  // for the two sections again once it exists.
+  document.addEventListener('DOMContentLoaded', function () {
+    setSectionsVisible(Boolean(state.language));
+  });
+
   // ---------------------------------------------------------------------------
+
+  function setSectionsVisible(visible) {
+    LIST_SECTIONS.forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) {
+        section.hidden = !visible;
+      }
+      var tocLink = document.querySelector('#toc a[href$="#' + id + '"]');
+      if (tocLink && tocLink.parentNode) {
+        tocLink.parentNode.hidden = !visible;
+      }
+    });
+  }
 
   function fillLanguagePicker() {
     languages.forEach(function (language) {
@@ -109,6 +130,9 @@
   function render() {
     var language = state.language;
     var languageName = nameOf(language);
+
+    // Don't leave two empty sections above the coverage table.
+    setSectionsVisible(Boolean(language));
 
     if (!language) {
       summary.textContent = 'Choose a language to see which pages need translating.';
@@ -168,22 +192,24 @@
       return;
     }
 
-    var table = createTable(['Page', 'Translation last edited', 'English last updated', 'Why']);
+    var headers = ['Page', 'Translation last edited', 'English last updated', 'Why'];
+    var table = createTable(headers);
+    table.classList.add('tstatus-updates-table');
     var tbody = table.tBodies[0];
 
     rows.forEach(function (row) {
-      var tr = document.createElement('tr');
-      tr.appendChild(pageCell(row.page, row.translation.href));
-      tr.appendChild(dateCell(row.translation.updated));
-      tr.appendChild(dateCell(row.page.updated));
-      tr.appendChild(
-        cell(
-          row.reason === 'flagged'
-            ? 'Flagged as out of date'
-            : 'English source changed since the translation was edited'
-        )
+      tbody.appendChild(
+        createRow(headers, [
+          pageCell(row.page, row.translation.href),
+          dateCell(row.translation.updated),
+          dateCell(row.page.updated),
+          cell(
+            row.reason === 'flagged'
+              ? 'Flagged as out of date'
+              : 'English source changed since the translation was edited'
+          ),
+        ])
       );
-      tbody.appendChild(tr);
     });
 
     updatesContainer.appendChild(scrollable(table));
@@ -224,11 +250,13 @@
       var tbody = table.tBodies[0];
 
       typePages.forEach(function (page) {
-        var tr = document.createElement('tr');
         var archived = page.archived && page.archived[language];
-        tr.appendChild(pageCell(page, page.href, archived ? 'archived translation exists' : ''));
-        tr.appendChild(dateCell(page.updated));
-        tbody.appendChild(tr);
+        tbody.appendChild(
+          createRow(['Page', 'English last updated'], [
+            pageCell(page, page.href, archived ? 'archived translation exists' : ''),
+            dateCell(page.updated),
+          ])
+        );
       });
 
       missingContainer.appendChild(scrollable(table));
@@ -238,7 +266,8 @@
   function renderCoverage() {
     coverageContainer.textContent = '';
 
-    var table = createTable(['Language', 'Translated', 'May need updating', 'Not translated']);
+    var headers = ['Language', 'Translated', 'May need updating', 'Not translated'];
+    var table = createTable(headers);
     var thead = table.tHead;
     table.classList.add('tstatus-coverage');
 
@@ -259,8 +288,6 @@
       });
 
     rows.forEach(function (row) {
-      var tr = document.createElement('tr');
-
       var nameCell = document.createElement('td');
       var link = document.createElement('a');
       link.href = '?lang=' + encodeURIComponent(row.language.code);
@@ -269,15 +296,14 @@
       link.dir = 'auto';
       link.textContent = row.language.name;
       nameCell.appendChild(link);
-      tr.appendChild(nameCell);
 
-      [row.stats.translated, row.stats.updates, row.stats.missing].forEach(function (value) {
+      var numberCells = [row.stats.translated, row.stats.updates, row.stats.missing].map(function (value) {
         var numberCell = cell(String(value));
         numberCell.className = 'tstatus-number';
-        tr.appendChild(numberCell);
+        return numberCell;
       });
 
-      tbody.appendChild(tr);
+      tbody.appendChild(createRow(headers, [nameCell].concat(numberCells)));
     });
 
     coverageContainer.appendChild(scrollable(table));
@@ -346,20 +372,42 @@
   function createTable(headers) {
     var table = document.createElement('table');
     table.className = 'tstatus-table';
+    // The roles are spelled out because the responsive layout below changes the
+    // display of the table and its rows and cells on narrow screens.
+    table.setAttribute('role', 'table');
 
     var thead = document.createElement('thead');
+    thead.setAttribute('role', 'rowgroup');
     var headRow = document.createElement('tr');
+    headRow.setAttribute('role', 'row');
     headers.forEach(function (header) {
       var th = document.createElement('th');
       th.scope = 'col';
+      th.setAttribute('role', 'columnheader');
       th.textContent = header;
       headRow.appendChild(th);
     });
     thead.appendChild(headRow);
     table.appendChild(thead);
-    table.appendChild(document.createElement('tbody'));
+    var tbody = document.createElement('tbody');
+    tbody.setAttribute('role', 'rowgroup');
+    table.appendChild(tbody);
 
     return table;
+  }
+
+  function createRow(headers, cells) {
+    var tr = document.createElement('tr');
+    tr.setAttribute('role', 'row');
+    cells.forEach(function (td, index) {
+      td.setAttribute('role', 'cell');
+      if (index > 0) {
+        // Used as the visible column label when rows are shown as cards.
+        td.setAttribute('data-label', headers[index]);
+      }
+      tr.appendChild(td);
+    });
+    return tr;
   }
 
   function scrollable(table) {
@@ -398,6 +446,7 @@
 
   function dateCell(date) {
     var td = document.createElement('td');
+    td.className = 'tstatus-date';
     if (!date) {
       td.textContent = '—';
       return td;
