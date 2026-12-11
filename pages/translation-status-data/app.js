@@ -53,6 +53,7 @@
   var missingContainer = document.getElementById('tstatus-missing');
   var currentContainer = document.getElementById('tstatus-current');
   var coverageContainer = document.getElementById('tstatus-coverage');
+  var coverageCount = document.getElementById('tstatus-coverage-count');
   var generatedNote = document.getElementById('tstatus-generated');
 
   var LIST_SECTIONS = [
@@ -369,6 +370,12 @@
 
       tbody.appendChild(createRow(headers, [nameCell].concat(numberCells)));
     });
+
+    if (coverageCount) {
+      coverageCount.textContent = rows.length === 1
+        ? 'There is 1 language listed.'
+        : 'There are ' + rows.length + ' languages listed.';
+    }
 
     coverageContainer.appendChild(scrollable(table));
   }
