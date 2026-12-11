@@ -51,14 +51,26 @@
   var summary = document.getElementById('tstatus-summary');
   var updatesContainer = document.getElementById('tstatus-updates');
   var missingContainer = document.getElementById('tstatus-missing');
+  var currentContainer = document.getElementById('tstatus-current');
   var coverageContainer = document.getElementById('tstatus-coverage');
   var generatedNote = document.getElementById('tstatus-generated');
 
-  var LIST_SECTIONS = ['tstatus-updates-section', 'tstatus-missing-section'];
+  var LIST_SECTIONS = [
+    'tstatus-updates-section',
+    'tstatus-missing-section',
+    'tstatus-current-section',
+  ];
 
   var state = { language: '' };
 
-  if (!select || !summary || !updatesContainer || !missingContainer || !coverageContainer) {
+  if (
+    !select ||
+    !summary ||
+    !updatesContainer ||
+    !missingContainer ||
+    !currentContainer ||
+    !coverageContainer
+  ) {
     return;
   }
 
@@ -135,6 +147,7 @@
       summary.textContent = 'Choose a language to see which pages need translating.';
       updatesContainer.textContent = '';
       missingContainer.textContent = '';
+      currentContainer.textContent = '';
       return;
     }
 
@@ -154,6 +167,7 @@
 
     renderUpdates(language);
     renderMissing(language);
+    renderCurrent(language);
   }
 
   function renderUpdates(language) {
@@ -257,6 +271,56 @@
       });
 
       missingContainer.appendChild(scrollable(table));
+    });
+  }
+
+  function renderCurrent(language) {
+    var groups = new Map();
+
+    pages.forEach(function (page) {
+      var translation = page.translated && page.translated[language];
+      if (!translation || updateReason(page, language)) {
+        return;
+      }
+      if (!groups.has(page.type)) {
+        groups.set(page.type, []);
+      }
+      groups.get(page.type).push({ page: page, translation: translation });
+    });
+
+    currentContainer.textContent = '';
+
+    if (groups.size === 0) {
+      currentContainer.appendChild(
+        note('No up-to-date translations for this language are listed yet.')
+      );
+      return;
+    }
+
+    var headers = ['Page', 'Translation last edited'];
+
+    sortedTypes(groups).forEach(function (type) {
+      var entries = groups.get(type).sort(function (left, right) {
+        return left.page.title.localeCompare(right.page.title);
+      });
+
+      var heading = document.createElement('h3');
+      heading.textContent = type + ' (' + entries.length + ')';
+      currentContainer.appendChild(heading);
+
+      var table = createTable(headers);
+      var tbody = table.tBodies[0];
+
+      entries.forEach(function (entry) {
+        tbody.appendChild(
+          createRow(headers, [
+            pageCell(entry.page, entry.translation.href),
+            dateCell(entry.translation.updated),
+          ])
+        );
+      });
+
+      currentContainer.appendChild(scrollable(table));
     });
   }
 
