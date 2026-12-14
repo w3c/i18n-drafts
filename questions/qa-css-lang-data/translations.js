@@ -1,9 +1,9 @@
 var trans = { }
 
-trans.versions = ['de','en','zh-hans'];
+trans.versions = ['de','en','pl','zh-hans'];
 
 trans.outofdatetranslations = [];
 
 trans.updatedtranslations = [];
 
-trans.unlinkedtranslations = ['es','pl','ru','th','uk'];
+trans.unlinkedtranslations = ['es','ru','th','uk'];

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Stylizowanie za pomocą atrybutów języka</title>
+<meta name="description" content="Jaki jest najwłaściwszy sposób powiązania stylów CSS z tekstem w określonym języku w wielojęzycznym dokumencie HTML lub XML?">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/' // the path to this file, not including /International or the file name
+f.filename = 'qa-css-lang' // the file name WITHOUT extensions
+f.authors = 'Andrew Cunningham, State Library of Victoria, Richard Ishida, W3C' // author(s) and affiliations
+f.previousauthors = '' // as above
+f.modifiers = '' // people making substantive changes, and their affiliation
+f.searchString = 'qa-css-lang' // blog search string - usually the filename without extensions
+f.firstPubDate = '2003-08-07' // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2013-08-14', time:'10:43'}  // date and time of latest substantive changes to this document
+f.status = 'published'  // should be one of draft, review, published, notreviewed or obsolete
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-12-08', time:'14:40'} // date and time of latest edits to this document/translation
+f.contributors = '' // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+f.sources = '' // describes sources of information
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'language'
+
+f.additionalLinks = ''
+</script>
+<script src="qa-css-lang-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../style/article-2022.css">
+<link rel="copyright" href="#copyright">
+<script src="../javascript/prism.js"></script>
+<link rel="stylesheet" href="../style/prism.css">
+</head>
+
+<body>
+<header>
+  <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+  
+  <h1>Stylizowanie za pomocą atrybutów języka</h1>
+</header>
+
+
+  <div id="audience">
+    <div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+    </div>
+    
+  <section id="question">
+<h2>Pytanie</h2>
+    <p class="question">Jaki jest najwłaściwszy sposób powiązania stylów CSS z tekstem w określonym języku w wielojęzycznym dokumencie HTML lub XML?</p>
+
+  <p>Style prezentacji są powszechnie stosowane do zmiany krojów i rozmiarów pisma oraz wysokości wierszy w miejscach, w których zmienia się język dokumentu. Jest to szczególnie przydatne w przypadku chińskiego pisma uproszczonego i tradycyjnego, ponieważ użytkownicy preferują różne kroje pisma, mimo że wiele znaków jest wspólnych. Pozwala to również lepiej zharmonizować wygląd krojów przeznaczonych dla różnych systemów pisma, na przykład arabskiego i łacińskiego.</p>
+  <p>Na tej stronie omówiono dostępne sposoby skutecznego osiągnięcia tego celu.</p>
+  </section>
+  
+ 
+
+<section id="nutshell">
+    <h2 id="quickanswer">Krótka odpowiedź</h2>
+  <p>Najlepszym sposobem stylizowania treści HTML według języka jest użycie selektora <code class="kw" translate="no">:lang</code> w arkuszu stylów CSS. Na przykład:</p>
+  <figure class="example">
+    <pre style="white-space:pre-wrap;"><code class="language-css">:lang(ta) 	{
+    font-family: Latha, "Tamil MN", serif;
+    font-size: 120%;
+    }</code></pre>
+  </figure>
+  <p>W dalszej części artykułu omówiono bardziej szczegółowo selektor <code class="kw" translate="no">:lang</code> i porównano go z dwoma innymi rozwiązaniami.</p>
+</section>
+
+
+<section id="detail">
+<h2>Alternatywne rozwiązania</h2>
+  <p>Do stosowania stylów w miejscach zmiany języka dokumentu powszechnie używa się trzech selektorów CSS.</p>
+  <ol>
+    <li> [lang = "..."] </li>
+    <li> [lang |= "..."] </li>
+    <li> :lang() </li>
+  </ol>
+  <p>Wszystkie dopasowują wartość atrybutu <code class="kw" translate="no">lang</code> w HTML i są obsługiwane przez główne przeglądarki (zobacz <a class="print" href="https://www.w3.org/International/i18n-tests/results/lang-selectors">wyniki testów</a>).</p>
+  <section id="lang-equal">
+<h3>Selektor <code>[lang="..."]</code></h3>
+    <p>Użyj tego selektora do stylizowania elementu, którego wartość atrybutu <code class="kw" translate="no">lang</code> dokładnie odpowiada wartości selektora.</p>
+    <p>Następujący kod CSS:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">*[lang="zh"] {font-family: Kaiti, Kai, serif;}
+</code></pre>
+    </figure>
+    <p>Nada styl poniższemu elementowi <code class="kw" translate="no">span</code>:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-html">&lt;p&gt;&quot;This is &lt;em&gt;English&lt;/em&gt;&quot; translates as &lt;span lang="zh"&gt;这是&lt;em&gt;英文&lt;/em&gt;&lt;/span&gt;.&lt;/p&gt;</code></pre>
+    </figure>
+    <p>Jednak <em>nie</em> dopasuje elementu <code class="kw" translate="no">span</code> z atrybutem <code class="kw" translate="no">lang</code> o wartości <code class="kw" translate="no">zh-Hans</code>. Wartość atrybutu musi dokładnie odpowiadać wartości selektora.</p>
+  </section>
+
+  
+  <section id="lang-bar-equal">
+<h3>Selektor <code>[lang|="..."]</code></h3>
+    <p>Użyj tego selektora do stylizowania elementu, którego wartość atrybutu <code class="kw" translate="no">lang</code> zaczyna się od wartości określonej w selektorze.</p>
+    <p>Następujący kod CSS:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">*[lang|="zh"] {font-family: Kaiti, Kai, serif;}
+</code></pre>
+    </figure>
+    <p>Nada styl poniższemu elementowi <code class="kw" translate="no">span</code>:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-html">&lt;p&gt;&quot;This is &lt;em&gt;English&lt;/em&gt;&quot; translates as &lt;span lang="zh-Hans"&gt;这是&lt;em&gt;英文&lt;/em&gt;&lt;/span&gt;.&lt;/p&gt;</code></pre>
+    </figure>
+    <p>W rzeczywistości dopasuje każdy element, którego wartość atrybutu <code class="kw" translate="no">lang</code> zaczyna się od podznacznika języka <code class="kw" translate="no">zh</code>, w tym <code class="kw" translate="no">zh</code>, <code class="kw" translate="no">zh-Hant</code>, <code class="kw" translate="no">zh-TW</code>, <code class="kw" translate="no">zh-Hans-CN</code> itd.</p>
+  </section>
+
+  
+  <section id="inheritance">
+<h3>Dziedziczenie wartości języka</h3>
+    <p>Istotna różnica między selektorem <code class="kw" translate="no">:lang</code> a pozostałymi metodami polega na tym, że rozpoznaje on język treści elementu nawet wtedy, gdy język zadeklarowano poza tym elementem.</p>
+    <p>Załóżmy na przykład, że w przyszłym dokumencie anglojęzycznym zawierającym tekst japoński chcesz wyróżnić tekst japoński za pomocą specjalnych właściwości CSS3 przeznaczonych dla pisma azjatyckiego, zamiast stosować kursywę (która nie zawsze sprawdza się w przypadku złożonych znaków japońskich). Arkusz stylów mógłby zawierać następujące reguły:</p>
+    <div class="sidenoteGroup">
+      <figure class="example">
+        <pre style="white-space:pre-wrap;"><code class="language-css">em { font-style: italic; }
+em:lang(ja)  { font-style:&#xA0;normal; text&#x2011;emphasis:&#xA0;dot; text&#x2011;emphasis&#x2011;position:&#xA0;over right; }</code></pre>
+      </figure>
+      <aside class="sideinfonote">
+        <p class="warning">Właściwości <code class="kw" translate="no">text-emphasis</code> i <code class="kw" translate="no">text-emphasis-position</code> są określone zgodnie z aktualnym projektem redakcyjnym CSS3 Text Decoration i mogą ulec zmianie, zanim projekt stanie się rekomendacją.</p>
+      </aside>
+    </div>
+    <p>Załóżmy teraz, że masz następującą treść, agent użytkownika obsługuje selektor <code class="kw" translate="no">:lang</code>, a znacznik <code class="kw" translate="no">html</code> określa, że dokument jest anglojęzyczny.</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-html">&lt;p&gt;This is &lt;em&gt;English&lt;/em&gt;, but &lt;span lang="ja"&gt;これは&lt;em&gt;日本語&lt;/em&gt;です。&lt;/span&gt;&lt;/p&gt;</code></pre>
+    </figure>
+    <p>Można oczekiwać, że wyróżnione słowo angielskie będzie zapisane kursywą, natomiast wyróżnione słowo japońskie zwykłym pismem z małymi kropkami nad każdym znakiem, mniej więcej tak:</p>
+    <figure class="example">
+      <p><img src="qa-css-lang-data/css-lang-e1.gif" height="25" width="242" alt="Ilustracja opisanego powyżej efektu."></p>
+    </figure>
+    <p>Istotne jest to, że nie byłoby to możliwe przy użyciu selektorów <code>[lang|="..."]</code> lub <code>[lang="..."]</code>. Aby zadziałały, należałoby jawnie zadeklarować język w każdym znaczniku <code class="kw" translate="no">em</code> obejmującym tekst japoński.</p>
+    <p>Jest to istotna różnica w użyteczności tych selektorów.</p>
+  </section>
+  <section id="which">
+<h3>Który atrybut języka? </h3>
+    <p>Atrybut <code class="kw" translate="no">lang</code> służy do określania języka tekstu udostępnianego jako HTML. W przypadku tekstu udostępnianego jako XML należy używać atrybutu <code class="kw" translate="no">xml:lang</code>.</p>
+    <p>W przypadku XHTML udostępnianego jako text/html zaleca się stosowanie obu atrybutów, ponieważ parser HTML rozpozna atrybut <code class="kw" translate="no">lang</code>, natomiast podczas analizowania treści jako XML parser XML użyje atrybutu <code class="kw" translate="no">xml:lang</code>.</p>
+    <p>W artykule najpierw omówiono różne sposoby stylizowania według języka w HTML przy użyciu atrybutu <code class="kw" translate="no">lang</code>. Następnie przedstawiono <a href="#xmllang">stylizowanie dokumentów XML</a> na podstawie atrybutu <code class="kw" translate="no">xml:lang</code>.</p>
+  </section>
+  <section id="colon-lang">
+<h3>Selektor pseudoklasy <code>:lang(...)</code></h3>
+    <p>Fragment HTML:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-html">
+&lt;p&gt;Uprzejmie jest witać ludzi w ich własnym języku:&lt;/p&gt;
+&lt;ul&gt;
+    &lt;li lang="zh-Hans"&gt;欢迎&lt;/li&gt;
+    &lt;li lang="zh-Hant"&gt;歡迎&lt;/li&gt;
+    &lt;li lang="el"&gt;Καλοσωρίσατε&lt;/li&gt;
+    &lt;li lang="ar"&gt;اهلا وسهلا&lt;/li&gt;
+    &lt;li lang="ru"&gt;Добро пожаловать&lt;/li&gt;
+    &lt;li lang="din"&gt;Kudual&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+    </figure>
+    <p>można stylizować następująco:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">body 		{font-family: "Times New Roman",serif;}
+:lang(ar) 	{font-family: "Scheherazade",serif; 
+                 font-size: 120%;}
+:lang(zh-Hant) 	{font-family: Kai,KaiTi,serif;}
+:lang(zh-Hans) 	{font-family: DFKai-SB,BiauKai,serif;}
+:lang(din) 	{font-family: "Doulos SIL",serif;}
+</code></pre>
+    </figure>
+    <p>Tekst grecki i rosyjski korzysta ze stylów określonych dla elementu <code class="kw" translate="no">body</code>.</p>
+    <p>Jest to idealny sposób stylizowania fragmentów w różnych językach, ponieważ tylko ten selektor może nadać styl treści elementu, gdy język tej treści zadeklarowano wcześniej na stronie.</p>
+    <p>Reguła dla <code>:lang(zh)</code> dopasowałaby elementy o wartości języka <code class="kw" translate="no">zh</code>. Dopasowałaby również bardziej szczegółowe oznaczenia języka, takie jak <code class="kw" translate="no">zh-Hant</code>, <code class="kw" translate="no">zh-Hans</code> i <code class="kw" translate="no">zh-TW</code>.</p>
+    <p>Selektor <code>:lang(zh-Hant)</code> dopasuje jedynie elementy o wartości języka <code class="kw" translate="no">zh-Hant</code> lub elementy, które odziedziczyły tę wartość. Gdyby reguła CSS określała <code>:lang(zh-TW)</code>, nie dopasowałaby naszego przykładowego akapitu.</p>
+  </section>
+  <section id="lang-bar">
+<h3>Selektor <code>[lang|="..."]</code> dopasowujący początek wartości atrybutu</h3>
+    <p>Dla przykładu kodu z poprzedniej sekcji arkusz stylów można zapisać następująco:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">body 		   {font-family: "Times New Roman",serif;}
+*[lang|="ar"] 	   {font-family: "Scheherazade",serif; 
+                    font-size: 120%;}
+*[lang|="zh-Hant"] {font-family: Kai,KaiTi,serif;}
+*[lang|="zh-Hans"] {font-family: DFKai-SB,BiauKai,serif;}
+*[lang|="din"]     {font-family: "Doulos SIL",serif;}
+</code></pre>
+    </figure>
+    <p>W przeciwieństwie do <code class="kw" translate="no">:lang</code> ten selektor działa tylko w przypadku elementów zawierających atrybut <code class="kw" translate="no">lang</code> (zobacz <a href="#inheritance">Dziedziczenie wartości języka</a>).</p>
+    <p>Istnieje istotna różnica między tym selektorem a <code>[lang="..."]</code>. Podczas gdy <code>[lang=&quot;...&quot;]</code> dopasowuje elementy tylko wtedy, gdy wartość selektora i wartość atrybutu są identyczne, omawiany selektor dopasuje również wartość atrybutu języka zawierającą dodatkowe człony oddzielone łącznikami. Dlatego selektor <code>[lang|=&quot;sl&quot;]</code> dopasowałby <code class="kw" translate="no">sl-IT</code>, <code class="kw" translate="no">sl-nedis</code> lub <code class="kw" translate="no">sl-IT-nedis</code>, a selektor <code>[lang|=&quot;zh-Hans&quot;]</code> dopasowałby również <code class="kw" translate="no">zh-Hans-CN</code>.</p>
+  </section>
+  <section id="generic">
+<h3>Ogólne selektory klas lub identyfikatorów</h3>
+    <p>Ta metoda całkowicie eliminuje konieczność dopasowywania deklaracji języka i opiera się na atrybutach <code class="kw" translate="no">class</code> lub <code class="kw" translate="no">id</code>. Użycie zwykłego selektora klasy lub identyfikatora CSS działa w większości przeglądarek obsługujących CSS. Wadą jest to, że dodawanie atrybutów wymaga czasu i zwiększa ilość przesyłanych danych.</p>
+    <p>W powyższym przykładzie wymagałoby to zmiany kodu HTML przez dodanie atrybutów <code class="kw" translate="no">class</code> w następujący sposób:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-html">
+&lt;p&gt;Uprzejmie jest witać ludzi w ich własnym języku:&lt;/p&gt;
+&lt;ul&gt;
+    &lt;li class="zhs" lang="zh-Hans"&gt;欢迎&lt;/li&gt;
+    &lt;li class="zht" lang="zh-Hant"&gt;歡迎&lt;/li&gt;
+    &lt;li class="el" lang="el"&gt;Καλοσωρίσατε&lt;/li&gt;
+    &lt;li class="ar" lang="ar"&gt;اهلا وسهلا&lt;/li&gt;
+    &lt;li class="ru" lang="ru"&gt;Добро пожаловать&lt;/li&gt;
+    &lt;li class="din" lang="din"&gt;Kudual&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+    </figure>
+    <p>Następnie można zastosować następujące style:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">body 	{font-family: "Times New Roman",serif; }
+.ar 	{font-family: "Scheherazade",serif; 
+         font-size: 120%;}
+.zht 	{font-family: Kai,KaiTi,serif;}
+.zhs 	{font-family: DFKai-SB,BiauKai,serif;}
+.din	{font-family: "Doulos SIL",serif;}
+</code></pre>
+    </figure>
+  </section>
+  <section id="xmllang">
+<h2>Używanie selektorów CSS w XML z atrybutem <code class="kw" translate="no">xml:lang</code></h2>
+    <p>Jak wspomniano wcześniej, w dokumencie analizowanym jako XML do określania języka należy używać atrybutu <code class="kw" translate="no">xml:lang</code> (zamiast atrybutu <code class="kw" translate="no">lang</code>).</p>
+    <p><strong class="leadin">Używanie :lang</strong></p>
+    <p>Użycie <code class="kw" translate="no">:lang</code> jest proste. Jeśli dokument jest analizowany jako HTML, selektor <code class="kw" translate="no">:lang</code> dopasuje treść, której język określono za pomocą wartości atrybutu <code class="kw" translate="no">lang</code>. Jeśli jednak dokument jest analizowany jako XML, selektor <code class="kw" translate="no">:lang</code> dopasuje treść oznaczoną wartością atrybutu <code class="kw" translate="no">xml:lang</code> i zignoruje wartość atrybutu <code class="kw" translate="no">lang</code>.</p>
+    <p><strong class="leadin">Używanie attr= i attr|=</strong></p>
+    <p>Użycie tych selektorów wymaga uwzględnienia kilku dodatkowych kwestii.</p>
+    <p>Część <code class="kw" translate="no">xml:</code> atrybutu <code class="kw" translate="no">xml:lang</code> wskazuje, że jest to atrybut <code class="kw" translate="no">lang</code> używany <em>w przestrzeni nazw XML</em>. Specyfikacja CSS3 Namespaces opisuje sposób obsługi atrybutu <code class="kw" translate="no">xml:lang</code> w przestrzeni nazw. Zasadniczo należy zadeklarować przestrzeń nazw, a następnie zastąpić dwukropek kreską pionową. Na przykład:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">@namespace xml &quot;http://www.w3.org/XML/1998/namespace&quot; 
+*[xml|lang |= 'ar'] { ... }</code></pre>
+    </figure>
+    <p>lub:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">@namespace xml &quot;http://www.w3.org/XML/1998/namespace&quot; 
+*[xml|lang = 'ar'] { ... }</code></pre>
+    </figure>
+    <p>Wszystkie reguły <code class="kw" translate="no">@namespace</code> muszą występować po wszystkich regułach <code class="kw" translate="no">@charset</code> i <code class="kw" translate="no">@import</code>, a przed wszystkimi pozostałymi nieignorowanymi regułami z symbolem &#64; oraz zestawami reguł w arkuszu stylów. Należy również pamiętać, że URI deklaracji przestrzeni nazw musi być dokładnie poprawny.</p>
+    <p><strong class="leadin">Rozwiązania zastępcze</strong></p>
+    <p>W przypadku przeglądarek nieobsługujących przestrzeni nazw można skorzystać ze znaków poprzedzonych znakiem ucieczki. Nie potrzeba do tego deklaracji <code class="kw" translate="no">@namespace</code>, wystarczy jeden z poniższych zapisów:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">*[xml\:lang |= '..'] { ... }</code></pre>
+    </figure>
+    <p>lub:</p>
+    <figure class="example">
+      <pre style="white-space:pre-wrap;"><code class="language-css">*[xml\:lang = '..'] { ... }</code></pre>
+    </figure>
+    <p>Należy jednak pamiętać, że to podejście nie zadziała w przeglądarce obsługującej przestrzenie nazw (czyli w większości współczesnych głównych przeglądarek). Jeśli jest ono potrzebne, należy stosować je dodatkowo, obok selektorów wykorzystujących przestrzenie nazw.</p>
+  </section>
+</section>
+
+
+<section id="bytheway">
+<h2>Przy okazji</h2>
+  <p>Użyłem kodów języka <code class="kw" translate="no">zh-Hant</code> i <code class="kw" translate="no">zh-Hans</code>. Kody te nie oznaczają konkretnych języków. <code class="kw" translate="no">zh-Hant</code> oznacza chiński zapisany tradycyjnym <em>pismem</em> chińskim. Podobnie <code class="kw" translate="no">zh-Hans</code> oznacza chiński zapisany uproszczonym pismem chińskim. Może to dotyczyć mandaryńskiego lub wielu innych języków chińskich.</p>
+  <p>Zanim dostępne stały się znaczniki języka <code class="kw" translate="no">zh-Hans</code> i <code class="kw" translate="no">zh-Hant</code>, do oznaczania tradycyjnej i uproszczonej odmiany pisma chińskiego używano odpowiednio kodów <code class="kw" translate="no">zh-TW</code> i <code class="kw" translate="no">zh-CN</code>. Nie jest to właściwe, ponieważ <code class="kw" translate="no">zh-TW</code> oznacza chiński <em>język</em> używany na Tajwanie, choć mówi się tam więcej niż jednym językiem chińskim. Podobnie <code class="kw" translate="no">zh-CN</code> oznacza ogólnie chiński <em>język mówiony</em> używany w Chinach (ChRL), a nie uproszczone pismo chińskie. Może odnosić się do mandaryńskiego lub dowolnego innego języka chińskiego. Tego samego kodu błędnie używano również dla uproszczonego pisma chińskiego stosowanego w Singapurze.</p>
+  <p>Jeśli potrzebujesz znaczników języka do rozróżniania języków chińskich, <a class="print" href="https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry">rejestr podznaczników języka IANA</a> zawiera dokładniejsze kody dla wielu z nich. Więcej informacji znajdziesz w artykule <a href="https://www.w3.org/International/articles/language-tags/#script">Znaczniki języka w HTML i XML</a>.</p>
+</section>
+
+
+<section id="endlinks">
+<h2>Dalsza lektura</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+<ul id="full-links">
+    <li>
+      <p>Od czego zacząć? <a href="/International/getting-started/language"><cite>Język w sieci</cite></a> <span class="uri">http://www.w3.org/International/getting-started/language</span></p>
+    </li>
+    <li>
+      <p><a href="/International/articles/language-tags/"><cite>Znaczniki języka w HTML i XML</cite></a></p>
+    </li>
+    <li>
+      <p>Powiązane odnośniki, <cite>Tworzenie stron internetowych</cite></p>
+      <ul>
+      <li><a href="/International/techniques/authoring-html#style">Stylizowanie i układ</a></li>
+      <li><a href="/International/techniques/authoring-html#langstyle">Stylizowanie według języka</a></li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>
