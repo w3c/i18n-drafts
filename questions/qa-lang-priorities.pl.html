@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Ustawianie preferencji językowych w przeglądarce</title>
+<meta name="description" content="Jak użyć ustawień językowych przeglądarki, aby określić język, w którym serwer powinien przesyłać mi strony">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/' // the path to this file, not including /International or the file name
+f.filename = 'qa-lang-priorities' // the file name WITHOUT extensions
+f.authors = 'Richard Ishida' // author(s) and affiliations
+f.previousauthors = 'Martin Dürst, W3C' // as above
+f.modifiers = '' // people making substantive changes, and their affiliation
+f.searchString = 'qa-lang-priorities' // blog search string - usually the filename without extensions
+f.firstPubDate = '2003-10-30' // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2011-03-22', time:'17:56'}  // date and time of latest substantive changes to this document
+f.status = 'published'  // should be one of draft, review, published, notreviewed or obsolete
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-12-08', time:'17:12'} // date and time of latest edits to this document/translation
+f.contributors = '' // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+f.sources = '' // describes sources of information
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'language'
+
+f.additionalLinks = ''
+</script>
+<script src="qa-lang-priorities-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../style/article-2022.css">
+<link rel="copyright" href="#copyright">
+</head>
+
+<body>
+<header>
+  <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+  
+  <h1>Ustawianie preferencji językowych w przeglądarce</h1>
+</header>
+
+
+  <div id="audience">
+    <!--p><span id="intendedAudience" class="leadin">Intended audience:</span> 
+    users who want to configure their user agent/browser to automatically download pages in a given language when available when the server is set up for that. </p-->
+    <div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+  </div>
+
+<section id="question">
+<h2>Pytanie</h2>
+    <p class="question">Jak użyć ustawień językowych przeglądarki, aby określić język, w którym serwer powinien przesyłać mi strony?</p>
+  </section>
+  
+ 
+
+<section id="nutshell">
+    <h2 id="quickanswer">Szybka odpowiedź</h2>
+  <div class="insideinfonote"><p class="info">Czasami serwer może określać język przesyłanych treści w sposób niezależny od informacji Accept-Language. Na przykład Google zwykle wykorzystuje informacje o adresie IP do określenia języka otrzymywanych treści. Omawiane tutaj ustawienia przeglądarki nie wpływają na negocjację treści opartą na takim mechanizmie.</p>
+  </div>
+  <p>Większość przeglądarek na komputerach ma ustawienia pozwalające sprawdzić lub zmienić preferencje językowe. Informują one serwer o preferowanym języku przesyłanych stron i zasobów (niezależnie od języka interfejsu przeglądarki). W następnej sekcji podano przykłady zmiany tych ustawień<a href="#changing"></a>. Jednak w przeglądarkach na urządzeniach mobilnych (i co najmniej jednej przeglądarce na komputerze) preferencje językowe są zazwyczaj określane przez ustawienia systemu operacyjnego lub, w niektórych przypadkach, przez język systemu w chwili instalacji przeglądarki.</p>
+  <p>Przeglądarki umożliwiające zmianę preferencji językowych zazwyczaj pozwalają określić <em>listę</em> języków, aby w przypadku niedostępności pierwszego wyboru wskazać języki alternatywne i ich kolejność.</p>
+  <p>Jeśli przeglądarka jest skonfigurowana do żądania języka dla określonego regionu, na przykład francuskiego kanadyjskiego, należy upewnić się, że bezpośrednio po nim znajduje się znacznik zawierający jedynie podstawowy podznacznik języka (w tym przypadku francuskiego).</p>
+  <p>Za pomocą narzędzia <a class="print" href="https://validator.w3.org/i18n-checker/">Internationalization Checker</a> można sprawdzić, jakich języków obecnie żąda przeglądarka.</p>
+  <p>W wielu przypadkach początkowe ustawienia przeglądarki będą odpowiadały Twoim potrzebom. Na przykład japońska wersja przeglądarki zazwyczaj zakłada, że preferujesz strony w języku japońskim, i przesyła tę informację do serwera. Poniżej opisano, jak sprawdzić i w razie potrzeby zmienić preferencje językowe.</p>
+</section>
+
+
+<section id="detail">
+<h2>Szczegóły</h2>
+  <section id="background">
+<h3>Podstawy techniczne</h3>
+  <p>W tej sekcji krótko przedstawiono techniczne podstawy omawianego mechanizmu.</p>
+  <p>Gdy przeglądarka pobiera dokument z sieci, wysyła żądanie do serwera, na którym przechowywane są informacje. Jest to tzw. żądanie HTTP. Wraz z żądaniem przeglądarka przesyła informacje o swoich <dfn>ustawieniach preferencji językowych</dfn>.</p>
+  <p>Żądanie HTTP zawiera informacje o preferencjach językowych w nagłówku <code class="kw" translate="no">Accept-Language</code>. Jeśli serwer jest skonfigurowany do zwracania alternatywnych wersji strony lub zasobu w więcej niż jednym języku, a preferowany język jest dostępny, przeprowadzi proces zwany <dfn>negocjacją treści HTTP</dfn>, aby znaleźć treść w językach wskazanych w żądaniu HTTP. Jeśli na serwerze istnieje tylko jedna wersja strony, zostanie pobrana właśnie ona. Jeśli żaden z żądanych języków nie jest dostępny, serwer powinien zwrócić wersję w języku domyślnym.</p>
+  <p>Większość popularnych przeglądarek pozwala zmieniać preferencje językowe przesyłane wraz z żądaniem HTTP. Sama wartość powinna być zgodna z <a class="print" href="https://www.w3.org/International/articles/language-tags/">BCP 47</a> (<cite>Tags for the Identification of Languages</cite>). Zazwyczaj jest to dwu- lub trzyliterowy kod języka (np. <code class="kw" translate="no">fr</code> dla francuskiego), po którym mogą występować opcjonalne podznaczniki określające między innymi kraj (np. <code class="kw" translate="no">fr-CA</code> oznacza francuski używany w Kanadzie). Regiony mogą obejmować obszary większe niż kraje. Wybierając hiszpański dla Ameryki Łacińskiej, prawdopodobnie ustawisz <code class="kw" translate="no">es-419</code>. (Dowiedz się więcej o <a href="https://www.w3.org/International/articles/language-tags/">znacznikach języka</a>.)</p>
+  <p>Gdy preferencje przeglądarki obejmują wiele języków, przeglądarka przypisuje każdemu językowi znajdującemu się niżej na liście wartość <span translate="no" class="kw">qvalue</span> (wartość jakości). Jest to system wag pomagający serwerowi ustalić kolejność preferowanych języków. Oto przykład nagłówka <code class="kw" translate="no">Accept-Language</code> zawierającego kilka języków. Preferowany jest duński. Jeśli jest niedostępny, żądany jest brytyjski angielski, a następnie dowolna odmiana angielskiego.</p>
+  <div class="example">
+    <pre>Accept-Language: da, en-gb;q=0.8, en;q=0.7</pre>
+  </div>
+</section>
+ 
+  <section id="specifying">
+<h3>Określanie języków alternatywnych</h3>
+    <p>Zazwyczaj można określić kilka alternatyw rozpatrywanych w kolejności preferencji. Poniższy przykład przedstawia ustawienia Firefoksa dla osoby preferującej strony w szwajcarskiej odmianie francuskiego, która w razie ich niedostępności zaakceptuje dowolną wersję francuską, niemiecką lub angielską, w tej kolejności.</p>
+    <p><img src="qa-lang-priorities-data/fr-lang-settings.png" alt="Zrzut ekranu okna dialogowego zmiany preferencji językowych w przeglądarce Firefox."></p>
+    <p>Aby zapewnić poprawne działanie, należy skonfigurować przeglądarkę tak, aby żądała zarówno <code>fr-CH</code>, jak i <code>fr</code>, w tej kolejności. Serwer najpierw poszuka wersji szwajcarskiej francuskiego, a jeśli jej nie znajdzie, poszuka dowolnej wersji francuskiej, zanim przejdzie do niemieckiego.</p>
+    <p>Chrome automatycznie ustawi to w nagłówku <code class="kw" translate="no">Accept-Language</code> przesyłanym przez przeglądarkę, choć podstawowy język nie będzie widoczny w oknie dialogowym. Większość przeglądarek jednak tego nie robi. Najlepiej najpierw sprawdzić bieżącą wartość nagłówka <code class="kw" translate="no">Accept-Language</code>, wprowadzić zmiany, a następnie sprawdzić ją ponownie.</p>
+  </section>
+
+  <section id="checking">
+<h3>Sprawdzanie nagłówków Accept-Language</h3>
+    <p>Przed zmianą preferencji warto sprawdzić bieżącą wartość nagłówka <code class="kw" translate="no">Accept-Language</code>.</p>
+    <p>Uruchom <a class="print" href="https://validator.w3.org/i18n-checker/">Internationalization Checker</a> dla dowolnej strony, a następnie w panelu <code class="command_path" translate="no">Information</code> odszukaj <code class="command_path" translate="no">Request Headers</code> &gt; <code class="command_path" translate="no">Accept-Language</code>.</p>
+    <p>Zobacz <a class="print" href="https://validator.w3.org/i18n-checker/check?uri=www.w3.org%2FInternational%2Fquestions%2Fqa-lang-priorities.en#validate-by-uri+">przykład</a> wykorzystujący tę stronę.</p>
+  </section>
+  
+  <section id="changing">
+<h3>Zmiana preferencji</h3>
+    <div class="sidenoteGroup">
+      <p>Poniżej podano przykłady zmiany ustawień językowych w nowszych wersjach popularnych przeglądarek na <strong>komputerach</strong> z systemem Windows lub macOS. Wykorzystano najnowsze wersje dostępne w chwili pisania artykułu.</p>
+      <div class="sideinfonote">
+        <p class="warning">Instrukcje te zmieniają się wraz z wydawaniem nowych wersji przeglądarek. Informacje były poprawne podczas ostatniego sprawdzania. Prosimy o powiadomienie nas, jeśli są nieaktualne.</p>
+        <p>Sekwencje poleceń dla innych i starszych wersji przeglądarek można znaleźć pod adresem <a class="print" href="http://www.debian.org/intro/cn#setting">http://www.debian.org/intro/cn#setting</a>.</p>
+      </div>
+    </div>
+
+<p>Na większości <strong>urządzeń mobilnych</strong> preferencje są ustawiane zgodnie z podstawowym językiem systemu. Jest to uzasadnione, ponieważ urządzenie mobilne zazwyczaj jest przedmiotem osobistym.</p>
+
+<p><strong class="leadin" id="edge">Edge</strong>. Otwórz stronę <samp>Regions &amp; language</samp> w <samp>Settings</samp> i wybierz opcję dodania języka. W wielu przypadkach pojawi się również prośba o wybranie regionu. Po dokonaniu wyboru przesuń lub usuń języki na liście, aby ustalić preferowaną kolejność. Uruchom ponownie Edge.</p>
+<p>Jeśli wybierzesz kombinację języka i regionu, Edge automatycznie ustawi w żądaniu <code class="kw" translate="no">Accept-Language</code> zarówno znacznik języka i regionu, jak i następujący po nim znacznik samego języka. W oknie dialogowym z listą języków zobaczysz jednak tylko język z regionem. Na przykład po wybraniu <samp>Español (América Latina)</samp> Edge automatycznie doda <code class="kw" translate="no">es-419</code>, a następnie <code class="kw" translate="no">es</code> w żądaniu <code class="kw" translate="no">Accept-Language</code>, chociaż w oknie dialogowym zobaczysz tylko <samp>Español (América Latina)</samp>.</p>
+<p>Jeśli następnie dodasz hiszpański dla Meksyku, automatycznie otrzymasz <code class="kw" translate="no">es-419</code>, <code class="kw" translate="no">es-MX</code> i <code class="kw" translate="no">es</code>, w tej kolejności, chociaż w oknie dialogowym nadal zobaczysz tylko <samp>Español (América Latina)</samp>, a następnie <samp>Español (México)</samp>.</p>
+<p>Możesz tworzyć własne znaczniki języka, wpisując znacznik BCP 47 wybranego języka w polu wyszukiwania na stronie <samp>Add a language</samp> w <samp>Desktop Control Panel</samp> (zobacz <a href="qa-lang-priorities-data/edge-klingon.png">ilustrację</a>). W takich przypadkach pismo wskazane w znaczniku języka musi być obsługiwane przez Windows. Na przykład wpisanie <kbd>tlh-Latn</kbd> w polu wyszukiwania zwraca <samp>Klingon (tlh-Latn)</samp> i dodaje <code class="kw" translate="no">tlh-Latn</code> do żądania <code class="kw" translate="no">Accept-Language</code>.</p>
+    
+     <p><strong class="leadin" id="chrome">Chrome</strong>. Otwórz ustawienia przeglądarki i w sekcji zaawansowanej przewiń do <samp>Languages</samp>. Otwórz <samp>Language and Input Settings</samp> i dodaj wybrany język lub kombinację języka i regionu z dostępnej listy. Uporządkuj listę w malejącej kolejności preferencji. Nie trzeba ponownie uruchamiać Chrome.</p>
+    <p>Jeśli wybierzesz kombinację języka i regionu, Chrome ustawi tę opcję, a po niej sam język podstawowy. Na przykład po wybraniu <samp>French (Canada)</samp> Chrome doda tę pozycję, a następnie <samp>French</samp><code> </code> na wyświetlanej liście preferencji.</p>
+     <p>Jeśli następnie dodasz <samp>French (Switzerland)</samp>, opcja ta zostanie umieszczona na końcu listy i trzeba będzie ręcznie przesunąć <samp>French (Switzerland)</samp> przed podstawową opcję <samp>French</samp> w oknie dialogowym.</p>
+     <p>Nie można tworzyć własnych znaczników języka.</p>
+
+   <p><strong class="leadin" id="firefox">Firefox</strong>. Otwórz ustawienia przeglądarki. W panelu <samp>General</samp> przewiń do sekcji <strong>Language</strong> w części <samp>Language and appearance</samp>, wybierz preferowane języki lub kombinacje języka i regionu z dostępnej listy. Następnie dostosuj kolejność zgodnie ze swoimi preferencjami.</p>
+   <p>Jeśli wybierzesz kombinację języka i regionu, Firefox doda tylko tę opcję do listy, a podstawowy język trzeba będzie ręcznie dodać bezpośrednio po niej. Na przykład po wybraniu <samp>French/Canada [fr-ca]</samp> Firefox doda tylko tę pozycję, a następnie trzeba samodzielnie dodać <samp>French [fr]</samp>.</p>
+    <p>Jeśli później dodasz <samp>French/Switzerland [fr-ch]</samp>, trzeba będzie przesunąć tę pozycję przed podstawową opcję języka francuskiego.</p>
+    <p>Nie można tworzyć własnych znaczników języka za pomocą standardowego interfejsu. (Bardziej zaawansowani użytkownicy mogą to jednak zrobić przez <code class="kw" translate="no">about:config</code>, korzystając z <code class="kw" translate="no">intl.accept_languages</code>.)</p>
+    <p><strong class="leadin" id="safari">Safari</strong>. W macOS przesyłany jest język określony w systemowych preferencjach językowych. Aby je zmienić, przejdź do <samp>System Preferences &gt; Language &amp; Region &gt; Preferred languages</samp>, ale <strong>pamiętaj</strong>, że zmieni to język interfejsu użytkownika, a nie tylko preferencje językowe przeglądarki. Upewnij się, że wiesz, jak powrócić do zwykle używanego języka!</p>
+    <p>W tym oknie dialogowym można mieć długą listę języków, ale Safari przesyła w nagłówku <code class="kw" translate="no">Accept-Language</code> tylko pierwszą pozycję. Jeśli w preferencjach wybierzesz <samp>English (U.K.)</samp>, przeglądarka prześle w nagłówku Accept-Language <code class="kw" translate="no">en-gb</code> (i nic więcej).</p>
+    <p>Nie można tworzyć własnych znaczników języka.</p>
+  </section>
+  
+</section>
+
+
+<section id="additionalinfo">
+<h2>Dodatkowe informacje</h2>
+  
+  <section id="langtagdetail">
+<h3>Dlaczego warto wybrać zarówno język podstawowy, jak i kombinację języka i regionu</h3>
+    <p>Podstawowa zasada jest następująca: jeśli lista preferencji językowych zawiera znacznik z łącznikiem, taki jak <code class="kw" translate="no">fr-CH</code> (francuski używany w Szwajcarii), warto rozważyć dodanie bezpośrednio po nim znacznika bez łącznika, czyli w tym przypadku <code class="kw" translate="no">fr</code> (francuski).</p>
+    <p>Wynika to z faktu, że serwer ściśle przestrzegający specyfikacji HTTP/1.1 nie może dopasować <code class="kw" translate="no">fr-CH</code> do dokumentu oznaczonego na serwerze jako <code class="kw" translate="no">fr</code>.</p>
+    <p>W praktyce serwer taki jak Apache mimo to zwróci wynik. Dzieje się tak, ponieważ serwer niejawnie dodaje do listy preferencję <code class="kw" translate="no">fr</code>.</p>
+    <p>Preferencja ta jest jednak dodawana z bardzo niskim priorytetem. Choć obejście stosowane przez Apache może rozwiązać problem, gdy lista preferencji zawiera tylko jeden język, problemy mogą wystąpić po wskazaniu więcej niż jednego. <a class="print" href="https://httpd.apache.org/docs/2.4/content-negotiation.html">Dokumentacja Apache</a> wyjaśnia to następująco:</p>
+    <blockquote>
+      <p>Serwer httpd niejawnie dodaje język nadrzędny do listy języków akceptowanych przez klienta z bardzo niską wartością jakości. Należy jednak pamiętać, że jeśli klient żąda „en-GB; q=0.9, fr; q=0.8”, a serwer ma dokumenty oznaczone jako „en” i „fr”, zostanie zwrócony dokument „fr”. Jest to konieczne do zachowania zgodności ze specyfikacją HTTP/1.1 oraz skutecznej współpracy z prawidłowo skonfigurowanymi klientami.</p>
+    </blockquote>
+    <p>Rozważmy przykład. Lista preferencji językowych przedstawiona na ilustracji w poprzedniej sekcji zawsze spowoduje zwrócenie przez serwer Apache dokumentu francuskiego oznaczonego jako <code>fr</code>, ponieważ opcja <samp>French [fr]</samp> jest jawnie wymieniona bezpośrednio po <samp>French/Switzerland [fr-ch]</samp>. Jeśli jednak usuniemy <samp>French [fr]</samp> z listy, mimo że serwer Apache niejawnie doda wartość <samp>French [fr]</samp>, będzie ona miała niższą wartość jakości niż <samp>German [de]</samp>. Dlatego w przypadku braku wersji szwajcarskiej francuskiego zostanie zwrócona <em>niemiecka</em> wersja dokumentu (mimo dostępności wersji oznaczonej jako francuska).</p>
+    <p><img src="qa-lang-priorities-data/fr-lang-settings-ok.png" alt="Zrzut ekranu okna dialogowego zmiany preferencji językowych w przeglądarce Firefox."></p>
+  </section>
+  
+  <section id="testing">
+<h3>Wypróbowanie negocjacji treści</h3>
+  <!--p>A nice example of the use of language negotiation is the <a class="print" href="http://www.w3.org/2004/11/sptour-pressrelease">Press Release</a> of the
+    W3C Spanish Office’s Standards Tour in 2004, available in English, Spanish, Basque, Catalan, and Galician, as well as Japanese and French. To try this out, set your preferences to each of the available Iberian peninsular languages in turn, and click on <a class="print" href="http://www.w3.org/2004/11/sptour-pressrelease">this link</a> after each change. The codes you need are <code>es</code> (<a
+class="print" href="http://www.w3c.es/Prensa/2004/nota041027.html.es">Spanish</a>), <code>eu</code> (<a
+class="print" href="http://www.w3c.es/Prensa/2004/nota041027.html.eu">Basque</a>), <code>ca</code> (<a
+class="print" href="http://www.w3c.es/Prensa/2004/nota041027.html.ca">Catalan</a>) and <code>gl</code> (<a
+class="print" href="http://www.w3c.es/Prensa/2004/nota041027.html.gl">Galician</a>).</p-->
+  <p>Możesz wypróbować negocjację języka na przykładzie strony korzystającej z tego mechanizmu: <a class="print" href="http://www.w3.org/Press/1998/CSS2-REC">Komunikat prasowy CSS2</a> (dostępny w języku <a class="print" href="http://www.w3.org/Press/1998/CSS2-REC.html.nl">niderlandzkim</a>, <a class="print" href="http://www.w3.org/Press/1998/CSS2-REC.html.en">angielskim</a>, <a class="print" href="http://www.w3.org/Press/1998/CSS2-REC.html.de">niemieckim</a> i <a class="print" href="http://www.w3.org/Press/1998/CSS2-REC.html.ja">japońskim</a>). Ustaw kolejno każdy z dostępnych języków jako preferowany i po każdej zmianie kliknij <a class="print" href="http://www.w3.org/Press/1998/CSS2-REC">ten odnośnik</a>.</p>
+  </section>
+</section>
+
+
+<section id="endlinks">
+<h2>Dalsza lektura</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+  <ul id="full-links">
+<li>
+  <p>Powiązane odnośniki, <cite>Tworzenie stron internetowych</cite></p>
+  <ul>
+    <li><a href="https://www.w3.org/International/techniques/authoring-html#language">Język</a></li>
+    <li><a href="https://www.w3.org/International/techniques/authoring-html#browserlanguage">Ustawianie i zmiana preferencji przeglądarki</a></li>
+  </ul>
+</li>
+    <li>
+      <p>Powiązane odnośniki, <cite>Konfigurowanie serwera</cite></p>
+      <ul>
+        <li><a href="https://www.w3.org/International/techniques/server-setup#language">Język</a></li>
+        <li><a href="https://www.w3.org/International/techniques/server-setup#multiviews">Konfigurowanie negocjacji języka MultiViews w Apache</a></li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>

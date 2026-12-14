@@ -1,9 +1,9 @@
 var trans = { }
 
-trans.versions = ['en', 'ru']
+trans.versions = ['en', 'pl', 'ru']
 
 trans.outofdatetranslations = []
 
 trans.updatedtranslations = []
 
-trans.unlinkedtranslations = ['de','es','pl','pt-br','th','uk']
+trans.unlinkedtranslations = ['de','es','pt-br','th','uk']
