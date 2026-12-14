@@ -2,6 +2,11 @@ name: Content CI
 
 on:
   pull_request:
+  push:
+    # Translation updates are often committed straight to the published
+    # branch. Check the generated translation status data on those commits.
+    branches:
+      - gh-pages
   workflow_dispatch:
 
 permissions:
@@ -9,6 +14,7 @@ permissions:
 
 jobs:
   validate-content:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -95,3 +101,20 @@ jobs:
       - name: Skip HTML5 syntax check
         if: steps.html5.outputs.has_files != 'true'
         run: echo "No changed HTML files to validate with html5validator."
+
+  check-translation-status:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check translation status data is up to date
+        run: npm run check:translation-status
