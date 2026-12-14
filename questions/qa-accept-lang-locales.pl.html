@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Używanie nagłówka Accept-Language do określania ustawień regionalnych</title>
+<meta name="description" content="Czy używanie nagłówka HTTP Accept-Language do określania ustawień regionalnych użytkownika jest dobrym pomysłem?">
+<script>
+var f = { }
+
+// AUTHORS should fill in these assignments:
+f.directory = 'questions'+'/' // the path to this file, not including /International or the file name
+f.filename = 'qa-accept-lang-locales' // the file name WITHOUT extensions
+f.authors = 'Lloyd Honomichl, Lionbridge' // author(s) and affiliations
+f.previousauthors = '' // as above
+f.modifiers = '' // people making substantive changes, and their affiliation
+f.searchString = 'qa-accept-lang-locales' // blog search string - usually the filename without extensions
+f.firstPubDate = '2003-09-17' // date of the first publication of the document (after review)
+f.lastSubstUpdate = { date:'2003-09-17', time:'12:15'}  // date and time of latest substantive changes to this document
+f.status = 'published'  // should be one of draft, review, published, notreviewed or obsolete
+f.path = '../' // what you need to prepend to a URL to get to the /International directory 
+
+// AUTHORS AND TRANSLATORS should fill in these assignments:
+f.thisVersion = { date:'2026-12-08', time:'13:37'} // date and time of latest edits to this document/translation
+f.contributors = '' // people providing useful contributions or feedback during review or at other times
+// make sure to translate the information in the meta description element
+// also make sure that the lang attribute on the html tag is correct!
+f.sources = '' // describes sources of information
+
+// TRANSLATORS should fill in these assignments:
+f.translators = '<a href="https://andrewosobka.com/">Andrew Osóbka</a>'  // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+
+f.breadcrumb = 'language'
+
+f.additionalLinks = ''
+</script>
+<script src="qa-accept-lang-locales-data/translations.js"> </script>
+<script src="../javascript/doc-structure/article-dt.js"> </script>
+<script src="../javascript/boilerplate-text/boilerplate-pl.js"> </script>
+<!--TRANSLATORS must change -en in the line just above to the subtag for their language! -->
+<script src="../javascript/doc-structure/article-2022.js"> </script>
+<script src="../javascript/articletoc-2022.js"></script>
+<link rel="stylesheet" href="../style/article-2022.css">
+<link rel="copyright" href="#copyright">
+</head>
+
+<body>
+<header>
+  <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
+  
+  <h1>Używanie nagłówka Accept-Language do określania ustawień regionalnych</h1>
+</header>
+
+
+  <div id="audience">
+    <div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
+    </div>
+    
+<section id="question">
+<h2>Pytanie</h2>
+<p class="question">Czy używanie nagłówka HTTP Accept-Language do określania ustawień regionalnych użytkownika jest dobrym pomysłem?</p>
+</section>
+  
+ 
+<section id="background">
+<h2>Informacje ogólne</h2>
+<p>Z wielu uzasadnionych powodów niektóre aplikacje internetowe chcą przypisać ustawienia regionalne każdemu użytkownikowi odwiedzającemu witrynę. Umożliwiłoby to prezentowanie informacji w lokalnym formacie. Niektóre z tych informacji są typowe dla tradycyjnych ustawień regionalnych oprogramowania, na przykład:</p>
+<ul><li>Jakich formatów liczb oczekuje użytkownik?</li><li>Jak należy formatować daty i godziny?</li></ul>
+<p>W innych przypadkach na podstawie ustawień regionalnych oraz dodatkowych informacji można wywnioskować między innymi:</p>
+<ul><li>Czy należy stosować jednostki metryczne (centymetry, kilometry, litry), czy imperialne (cale, mile, galony)?</li><li>W jakiej strefie czasowej znajduje się użytkownik?</li><li>Czy użytkownik korzysta z papieru w formacie Letter, czy A4?</li><li>Jakie systemy rozmiarów obuwia i odzieży należy stosować?</li><li>Gdzie fizycznie znajduje się użytkownik?</li></ul>
+<p>Ponieważ żadna z tych informacji nie jest uwzględniona w protokole HTTP, wielu twórców witryn internetowych wykorzystuje nagłówek Accept-Language do wnioskowania o ustawieniach regionalnych użytkownika.</p>
+<p>Nagłówek Accept-Language zawiera informacje o preferencjach językowych użytkownika, przekazywane za pośrednictwem HTTP podczas żądania dokumentu. Popularne przeglądarki umożliwiają <a class="print" href="/International/questions/qa-lang-priorities">zmianę tych preferencji językowych przez użytkownika</a>. Sama wartość jest zdefiniowana w <a class="print" href="http://www.rfc-editor.org/rfc/bcp/bcp47.txt">BCP&nbsp;47</a> i zazwyczaj ma postać <a class="print" href="/International/articles/language-tags/">dwu- lub trzyliterowego kodu języka</a> (np. <code>fr</code> dla języka francuskiego), po którym mogą występować opcjonalne podkody oznaczające na przykład kraj (np. <code>fr-CA</code> oznacza język francuski używany w Kanadzie).</p>
+<p>Pytanie dotyczy tego, czy informacje te nadają się do określania ustawień regionalnych użytkownika.</p>
+</section>
+
+
+<section id="answer">
+<h2>Odpowiedź</h2>
+<p>Nagłówek HTTP Accept-Language pierwotnie miał służyć wyłącznie do określania języka użytkownika. Ponieważ jednak wiele aplikacji musi znać ustawienia regionalne użytkownika, powszechną praktyką stało się wykorzystywanie nagłówka Accept-Language do ustalania tych informacji. Określanie ustawień regionalnych użytkownika <strong>wyłącznie</strong> na podstawie nagłówka HTTP Accept-Language nie jest dobrym pomysłem. Korzystając jedynie z Accept-Language, można narzucić użytkownikowi zestaw ustawień, które mu nie odpowiadają.</p>
+<p>Przy pierwszym kontakcie wykorzystanie wartości Accept-Language do wnioskowania o ustawieniach regionalnych może być dobrym punktem wyjścia, należy jednak umożliwić użytkownikowi zmianę języka oraz, w razie potrzeby, dokładniejsze określenie ustawień związanych z jego kulturą. Wybrane ustawienia należy zapisać w bazie danych lub w pliku cookie na potrzeby kolejnych wizyt.</p>
+<p>Do potencjalnych problemów należą między innymi:</p>
+<ul><li>Wielu użytkowników nigdy nie zmienia domyślnych ustawień Accept-Language. Są one ustalane podczas instalacji agenta użytkownika. Jeśli użytkownicy nie posługują się wieloma językami ani nie mają innego powodu do zmiany preferencji językowych, mogą nawet nie wiedzieć o istnieniu takich ustawień. Użytkownik mógł więc nigdy nie potwierdzić ustawienia Accept-Language.</li>
+<li>Agent użytkownika może wysłać żądanie określające jedynie język, bez wskazania regionu. Na przykład nagłówek może nie zawierać wartości <code><abbr title="Niemiecki – Niemcy">de-DE</abbr></code>, <code><abbr title="Niemiecki – Szwajcaria">de-CH</abbr></code> ani <code><abbr title="Niemiecki – Austria">de-AT</abbr></code>, oznaczających odpowiednio język niemiecki używany w Niemczech, Szwajcarii lub Austrii. Można natomiast otrzymać jedynie wartość <code>de</code>, wskazującą preferencję języka niemieckiego. Jeśli zamierzano wykorzystać region do wyboru waluty, pojawia się problem. W określonych okolicznościach można przyjąć założenie takie jak: „<em>Niemcy mają 83 miliony mieszkańców, Szwajcaria ma 8 milionów, ale tylko 65% mówi po niemiecku, Austria ma 8 milionów, więc ten użytkownik prawdopodobnie posługuje się euro. Jeśli się mylimy, urazimy tylko 5,4% naszych niemieckojęzycznych klientów, czyli nieco ponad 5 milionów osób.</em>” Można przyjąć takie założenie, jeśli akceptuje się związane z nim ryzyko. Znacznie prościej jest poprosić użytkownika o dodatkowe informacje. Ponadto obliczenia stają się trudniejsze na przykład w przypadku języka hiszpańskiego lub angielskiego.</li>
+<li>Ludzie pożyczają komputery od znajomych lub wynajmują je w kawiarenkach internetowych. W takich przypadkach wywnioskowane ustawienia regionalne mogą być nieodpowiednie. Należy zadbać o to, aby użytkownik mógł wybrać odpowiedni język i ustawienia regionalne z poziomu dowolnej aktualnie wyświetlanej strony.</li></ul>
+</section>
+
+
+<section id="bytheway">
+<h2>Przy okazji</h2>
+<p>Wykorzystanie nagłówka Accept-Language jest również dobrym punktem wyjścia do określania <strong>języka</strong> użytkownika, a nie jego ustawień regionalnych. Nawet wtedy należy jednak znać jego ograniczenia i umożliwić użytkownikowi zmianę przyjętych założeń. Wiele wymienionych powyżej potencjalnych problemów dotyczy również tej sytuacji.</p>
+<p>Nawet jeśli celowo nie przyjmujesz założeń dotyczących ustawień regionalnych lub regionu, pamiętaj, że środowisko programistyczne może przyjmować je za ciebie. Wiele serwerów WWW, języków skryptowych działających po stronie serwera oraz środowisk operacyjnych domyślnie analizuje nagłówek Accept-Language i na jego podstawie ustala własne obiekty ustawień regionalnych. Na przykład .NET wykorzystuje Accept-Language do określenia domyślnego CultureInfo, a Java Servlet udostępnia parę metod getLocale() i getLocales(), które analizują Accept-Language, i tak dalej. Obiekty te są bardzo przydatne podczas pobierania zasobów i innych materiałów związanych z preferencjami językowymi. Jak wskazano powyżej, są mniej przydatne przy określaniu wielu szczegółowych cech użytkowników lub projektowaniu działania witryny w kontekście międzynarodowym. Preferencja językowa es-MX nie musi oznaczać, że formularz adresu pocztowego powinien być dostosowany do formatu adresów meksykańskich lub sprawdzać ich poprawność. Użytkownik może nadal mieszkać w USA (lub gdzie indziej).</p>
+</section>
+
+
+<section id="endlinks">
+<h2>Dalsza lektura</h2>
+<aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
+
+<ul id="full-links">
+    <li>
+      <p><a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-accept-language">Co specyfikacja HTTP mówi o Accept-Language</a></p>
+    </li>
+    <li>
+      <p><a href="/International/techniques/authoring-html#language">Inne zasoby W3C I18N dotyczące języka</a></p>
+    </li>
+  </ul>
+</section>
+
+<footer id="thefooter"></footer><script>document.getElementById('thefooter').innerHTML = g.bottomOfPage</script>
+<script>completePage()</script>
+</body>
+</html>
