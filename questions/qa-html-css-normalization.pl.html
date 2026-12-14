@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Normalizacja w HTML i CSS</title>
-<meta name="description" content="What are normalization forms, and why do I need to know about them when creating HTML and CSS content?">
+<meta name="description" content="Czym są formy normalizacji i dlaczego warto je znać podczas tworzenia treści HTML i CSS?">
 <script>
 var f = { }
 
@@ -20,14 +20,14 @@ f.status = 'published'  // should be one of draft, review, published, notreviewe
 f.path = '../' // what you need to prepend to a URL to get to the /International directory 
 
 // AUTHORS AND TRANSLATORS should fill in these assignments:
-f.thisVersion = { date:'2016-02-05', time:'20:08'} // date and time of latest edits to this document/translation
-f.contributors = '' // people providing useful contributions or feedback during review or at other times
+f.thisVersion = { date:'2026-12-08', time:'17:15'} // date and time of latest edits to this document/translation
+f.contributors = 'Atsushi Shimono, Kuen-Bang Hou (Favonia), Addison Phillips' // people providing useful contributions or feedback during review or at other times
 // make sure to translate the information in the meta description element
 // also make sure that the lang attribute on the html tag is correct!
 f.sources = '' // describes sources of information
 
 // TRANSLATORS should fill in these assignments:
-f.translators = '<a href="http://tlumaczeniagdansk.com">Tłumaczenia Gdańsk</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
+f.translators = '<a href="http://tlumaczeniagdansk.com">Tłumaczenia Gdańsk</a>; aktualizacja tłumaczenia: <a href="https://andrewosobka.com/">Andrew Osóbka</a>' // translator(s) and their affiliation - a elements allowed, but use double quotes for attributes
 
 f.breadcrumb = 'characters'
 
@@ -40,92 +40,174 @@ f.additionalLinks = ''
 <script src="../javascript/doc-structure/article-2022.js"> </script>
 <script src="../javascript/articletoc-2022.js"></script>
 <link rel="stylesheet" href="../style/article-2022.css">
-<link rel="copyright" href="#copyright"/>
+<link rel="copyright" href="#copyright">
+<script src="../javascript/prism.js"></script>
+<link rel="stylesheet" href="../style/prism.css">
 </head>
 
 <body>
 <header>
   <nav id="mainNavigation"></nav><script>document.getElementById('mainNavigation').innerHTML = mainNavigation</script>
   
-  <h1>Normalization in HTML and CSS</h1>
+  <h1>Normalizacja w HTML i CSS</h1>
 </header>
 
 
 <section id="sidebarExtras">
   <section id="quicktest">
-    <h2 class="notoc">Szybka weryfikacja</h2>
+    <h2 class="notoc">Szybkie sprawdzenie</h2>
     <form action="https://validator.w3.org/i18n-checker/index" method="get" class="quickcheck">
-      <p>Wyszukaj błędy normalizacji w nazwach identyfikatorów i klas</p>
+      <p>Sprawdź niezgodności normalizacji w nazwach klas i identyfikatorach</p>
       <p>
-        <input type="text" value="Wpisz URI sprawdzanej strony" name="docAddr" onfocus="this.value=''">
+        <input type="text" value="URI strony do sprawdzenia" name="docAddr" onfocus="this.value=''">
       </p>
       <p>
-        <button type="submit">Szukaj</button>
+        <button type="submit">Sprawdź</button>
       </p>
-      <p><span class="guide"> Sprawdź pole "nazwy klas i identyfikatorów" w tabeli informacyjnej.</span></p>
+      <p><span class="guide">Poszukaj pola „Class &amp; id names” w tabeli Information.</span></p>
     </form>
   </section>
 </section>
 
 
 <div id="audience">
-<!--p><span id="intendedAudience" class="leadin">Intended audience:</span>
-    Programiści kodujący w XHTML/HTML (używający edytorów i skryptów), deweloperzy skryptów (PHP, JSP, etc.) oraz programiści CSS, kierownicy projektów internetowych oraz dla wszystkich osób, które nie znają normalizacji Unicode i jej wpływu na prawidłowe funkcjonowanie stron tworzonych w HTML i CSS. </p-->
+    <!--p><span id="intendedAudience" class="leadin">Intended audience:</span> 
+    XHTML/HTML coders (using editors or scripting), script developers (PHP, JSP, etc.), CSS coders,
+      Web project managers, and anyone who  is unfamiliar with Unicode normalization and how it can affect the success of HTML and CSS authoring.</p-->
     <div id="updateInfo"></div><script>document.getElementById('updateInfo').innerHTML = g.updated</script>
-</div>
+    </div>
     
-<section id="question">
-  <h2>Pytania</h2>
-    <p class="question">Jakie są formy normalizacji i dlaczego należy o nich pamiętać podczas tworzenia treści w językach HTML i CSS?</p>
+
+
+<p>Tworząc strony HTML z arkuszami stylów CSS w kodowaniu UTF-8 (lub innym kodowaniu Unicode), należy pamiętać o normalizacji Unicode, szczególnie w przypadku tekstu zapisanego pismem wykorzystującym akcenty lub inne znaki diakrytyczne.</p>
+
+<p>Ta strona odpowiada na pytanie:<br>
+<span class="question">Czym jest normalizacja Unicode i dlaczego warto ją znać podczas tworzenia treści HTML i CSS?</span></p>
+
+
+
+
+
+
+
+<section id="n11nwhat">
+<h2>Czym jest normalizacja Unicode?</h2>
+
+<p>W treści zakodowanej w Unicode można uzyskać ten sam tekst za pomocą różnych sekwencji znaków. Weźmy na przykład węgierskie słowo <span class="qterm">világ</span>. Czwarta litera może być zapisana w pamięci jako <dfn>prekomponowany</dfn> (pojedynczy) punkt kodowy <span class="uname">U+00E1 LATIN SMALL LETTER A WITH ACUTE</span> lub jako <dfn>zdekomponowana</dfn> sekwencja <span class="uname">U+0061 LATIN SMALL LETTER A</span> oraz następujący po nim <span class="uname">U+0301 COMBINING ACUTE ACCENT</span> (dwa punkty kodowe). </p>
+
+<p><img src="qa-html-css-normalization-data/vilag.png" alt=" "></p>
+
+<p>Standard Unicode dopuszcza obie te możliwości, ale wymaga, aby aplikacje traktowały je jako identyczne (czyli kanonicznie równoważne). Aby zwiększyć skuteczność działania, aplikacja zazwyczaj będzie <dfn>normalizować</dfn> tekst przed wyszukiwaniem lub porównywaniem. Normalizacja w tym konkretnym przypadku oznacza przekształcenie tekstu tak, aby używał wyłącznie znaków prekomponowanych lub zdekomponowanych. </p>
+
+<p>Standard Unicode określa cztery <dfn>formy normalizacji</dfn>: NFC, NFD, NFKC i NFKD. Litera <span class="qchar">C</span> oznacza kompozycję (ang. composed), a <span class="qchar">D</span> dekompozycję (ang. decomposed). Litera <span class="qchar">K</span> oznacza zgodność (ang. compatibility). </p>
+<p><span class="leadin">NFD</span> wykorzystuje reguły Unicode do maksymalnego rozłożenia punktu kodowego na części składowe. Na przykład wietnamska litera <span class="codepoint" translate="no"><bdi lang="vi">&#x1EC1;</bdi> [<span class="uname">U+1EC1 LATIN SMALL LETTER E WITH CIRCUMFLEX AND GRAVE</span>]</span> staje się sekwencją <span class="codepoint" translate="no"><bdi lang="vi">&#x0065;&#x0302;&#x0300;</bdi> [<span class="uname">U+0065 LATIN SMALL LETTER E</span> + <span class="uname">U+0302 COMBINING CIRCUMFLEX ACCENT</span> + <span class="uname">U+0300 COMBINING GRAVE ACCENT</span>]</span>.</p>
+<p><span class="leadin">NFC</span> odwraca ten proces, a także całkowicie komponuje częściowo zdekomponowane sekwencje. Proces kompozycji dotyczy jednak tylko części repertuaru Unicode. Na przykład sekwencja <span class="codepoint" translate="no"><bdi lang="en">&#x0067;&#x0300;</bdi> [<span class="uname">U+0067 LATIN SMALL LETTER G</span> + <span class="uname">U+0300 COMBINING GRAVE ACCENT</span>]</span> nie ma postaci prekomponowanej i nie ulega zmianie podczas normalizacji.</p>
+<p><span class="leadin">NFKC i NFKD</span> wprowadzono w celu obsługi znaków uwzględnionych w Unicode dla zapewnienia zgodności z innymi zestawami znaków. Dotyczy to punktów kodowych reprezentujących między innymi warianty glifów, formy o określonym kształcie oraz alternatywne kompozycje. Normalizacja NFKD i NFKC zastępuje te punkty kodowe znakami lub sekwencjami kanonicznymi, bez możliwości odtworzenia pierwotnych punktów kodowych. Zasadniczo nie należy używać takich wariantów zgodnościowych.</p>
+</section>
+  
+
+
+
+
+
+
+<section id="n11nhow">
+<h2>Co należy wiedzieć o normalizacji?</h2>
+
+
+
+<section id="choosing">
+<h3>Wybór formy normalizacji</h3>
+
+<p>Treść w języku naturalnym przeznaczona dla ludzi nie musi w całości mieć jednej formy normalizacji – czasami istnieją uzasadnione powody mieszania różnych form. Aplikacje dopasowujące jeden fragment tekstu do drugiego powinny jednak porównywać znormalizowane wersje obu fragmentów.</p>
+
+<p style="">Niestety normalizacja nie zawsze odbywa się przed porównaniem treści. Szczególnie istotnym przypadkiem jest porównywanie selektorów CSS z nazwami klas lub identyfikatorami HTML podczas stosowania stylów na stronie. Jeśli słowo <span class="qterm">világ</span> (oznaczające po węgiersku „świat”) występuje w HTML w postaci prekomponowanej (np. <code>&lt;span class=&quot;világ&quot;&gt;</code>), ale w CSS w postaci zdekomponowanej (np. <code>.vila&#x0301;g { font-style: italic; }</code>), selektor nie będzie pasował do nazwy klasy.</p>
+
+<p style="">Ilustruje to poniższy przykład. Selektor CSS ma postać zdekomponowaną, podobnie jak jedna z nazw klas w HTML, natomiast druga ma postać prekomponowaną. Jak widać, styl jest stosowany tylko do klasy o nazwie zdekomponowanej. Zauważmy jednak, że w tekście źródłowym nie można wizualnie odróżnić obu postaci.</p>
+
+<figure id="fig_nonmatching" class="example" lang="en">
+<pre>CSS: <code class="language-css">.vila&#x0301;g { font-style: italic; }</code></pre>
+<pre>HTML: <code class="language-html">&lt;span class=&quot;világ&quot;&gt;composed&lt;/span&gt; &lt;span class=&quot;vila&#x0301;g&quot;&gt;decomposed&lt;/span&gt;</code></pre>
+</figure>
+
+<style>.vila\0301 g { font-style: italic; }</style>
+<div id="out_bopomofo_position" class="browser_output">
+<p class="browser_output_title">Wynik w Twojej przeglądarce:</p>
+<div style="display:flex; flex-direction:row; width:100%; justify-content:space-around;">
+<p lang="en" class="világ" style="font-size: 2rem;">composed</p>
+<p lang="en" class="vila&#x0301;g" style="font-size: 2rem;">zdekomponowana</p>
+</div>
+</div>
+
+<p style="">Oznacza to, że podczas tworzenia treści należy zadbać o identyczność selektorów oraz nazw klas lub identyfikatorów znak po znaku. Problem ten jest szczególnie prawdopodobny, gdy kod znaczników i CSS tworzą lub utrzymują różne osoby.</p>
+
+<p style="">Najlepszym sposobem zapewnienia zgodności jest stosowanie jednej formy normalizacji Unicode we wszystkich konstrukcjach składniowych oraz jako domyślnej formy całej tworzonej treści. Nie ma większego znaczenia, czy wybierzesz NFC, czy NFD – ważniejsza jest konsekwencja. Warto jednak zalecić NFC, ponieważ wiele (choć nie wszystkie) klawiatur generuje tekst w tej formie. (Większość klawiatur dla języków europejskich już generuje tekst w NFC, ale w przypadku wielu języków pozaeuropejskich jest to mniej prawdopodobne.)</p>
+<p style="">Nie zalecamy stosowania w ten sposób żadnej z form K.</p>
 </section>
 
 
-<section id="answer">
-<h2>Odpowiedź</h2>
-  <p>Normalizacja jest ważna, kiedy tworzymy strony w HTML z wykorzystaniem arkuszy stylu CSS w UTF-8 (lub innym kodzie Unicode), zwłaszcza gdy tekst w skrypcie występuje z akcentami lub znakami diakrytycznymi. </p>
-  
-  <section id="n11nwhat">
-<h3>Jakie są formy normalizacji?</h3>
-    <p>W Unicode można stworzyć ten sam tekst z różnymi sekwencjami znaków. Weźmy na przykład słowo <span class="qterm">világ</span>w języku węgierskim. Czwartą literę można by zapisać w pamięci jako <dfn>prekomponowaną</dfn> U+00E1 ŁACIŃSKA MAŁA LITERA A (pojedynczy znak) lub jako <dfn>dekomponowaną</dfn> sekwencję U+0061 ŁACIŃSKA MAŁA LITERA A, a następnie U+0301 Z  AKCENTEM AKUTOWYM (dwoma znakami) </p>
-    <p><img src="qa-html-css-normalization-data/vilag.png" alt=" "></p>
-    <p>Standard Unicode dopuszcza użycie każdej opcji, ale wymaga równego ich traktowania. Aby poprawić wydajność, aplikacja zwykle <dfn>normalizuje</dfn> tekst, zanim nastąpi wyszukiwanie lub porównanie. W tym przypadku normalizacja oznacza konwersję tekstu z użyciem albo prekomponowanych  albo dekomponowanych znaków. </p>
-    <p>Standard Unicode wyróżnia cztery <dfn>formy normalizacji</dfn>: NFC, NFD, NFKC i NFKD. <span class="qchar">C</span> oznacza (pre-)komponowany, <span class="qchar">D</span> dekomponowany. A <span class="qchar">K</span> oznacza kompatybilność. Aby usprawnić interoperacyjność, W3C zaleca użycie tekstu z przeznaczeniem do sieci znormalizowanego zgodnie z <strong>NFC</strong>.</p>
-  </section>
-  
-  <section id="n11nhow">
-<h3>Co trzeba wiedzieć o normalizacji?</h3>
-    <p style="">Niestety, normalizacja nie zawsze poprzedza porównanie treści. Szczególnie ważne jest użycie selektorów i nazw klas lub identyfikatorów w HTML i CSS. Jeśli wspomniane słowo <span class="qterm">világ</span> jest użyte w formie prekomponowanej w HTML (np. <code>&lt;span class=&quot;világ&quot;&gt;</code>), ale w formie dekomponowanej w CSS (np. <code>.vila&#x0301;g { font-style: italic; }</code>), wówczas selektor nie będzie odpowiadał nazwie klasy.</p>
-    <p style="">Oznacza to, że przy tworzeniu treści, należy sprawdzić znak po znaku, czy selektory oraz nazwy klas lub identyfikatorów są identyczne. Najczęściej tego typu problemu mogą  wystąpić jeśli znaczniki lub style CSS są tworzone lub zarządzane przez różne osoby. </p>
-    <p style="">Najlepszym rozwiązaniem jest użycie jednej formy normalizacji Unicode dla całego tworzonego tekstu. Jak już zostało wspomniane, W3C zaleca użycie NFC.</p>
-    <p style="">Większość klawiatur z użyciem języków europejskich tworzy już od pewnego czasu teksty w NFC, jednak sytuacja wygląda inaczej w przypadku wielu języków pozaeuropejskich.</p>
-    <p style="">W niektórych przypadkach edytor może zapisać dane w wybranej formie normalizacji. Poniższy obraz pokazuje opcję ustawienia danej formy normalizacji jako domyślnej przy otwieraniu nowych plików w programie Dreamweaver (wybrano NFC). Podobny wybór pojawia się przy zapisywaniu dokumentu.</p>
-    <p style=""><img src="qa-html-css-normalization-data/dwprefs-nfc.png" alt="Unicode normalization form preferences on a dialog panel, showing NFC selected."></p>
-  </section>
-  
-  <section id="checking">
-<h3>W jaki sposób mogę wyszukać ewentualne problemy na stronach?</h3>
-    <p style="">Można sprawdzić, czy strona w HTML zawiera nazwy klas i wartości identyfikatorów niezgodne z normami NFC, korzystając z <a class="print" href="http://validator.w3.org/i18n-checker/">Kontrolera Internacjonalizacji W3C</a>.</p>
-    <p style="">Jeżeli problemy już wystąpiły, należy poszukać edytora lub narzędzia konwersji, który umożliwi wybór formy normalizacji i użyć go do ponownego zapisania strony.</p>
-  </section>
+
+
+<section id="converting">
+<h3>Zmiana formy normalizacji strony</h3>
+
+<p style="">Należy również unikać automatycznego przekształcania treści z jednej formy normalizacji w inną, ponieważ może to zatrzeć istotne różnice między punktami kodowymi, na przykład w starannie przygotowanych przykładach słowa <span lang="hu" class="qterm">világ</span> powyżej, w nazwach plików, adresach URL czy tekście dołączonym do strony z innych źródeł.</p>
+
+<p style="">Może to również stwarzać zagrożenie dla bezpieczeństwa, zwłaszcza w składni kodu. Na przykład następujące punkty kodowe są kanonicznie równoważne: <span class="codepoint" translate="no"><bdi lang="en">&#x003E;&#x0338;</bdi> [<span class="uname">U+003E GREATER-THAN SIGN</span> + <span class="uname">U+0338 COMBINING LONG SOLIDUS OVERLAY</span>]</span> oraz <span class="codepoint" translate="no"><bdi lang="en">&#x226F;</bdi> [<span class="uname">U+226F NOT GREATER-THAN</span>]</span>. Dlatego kod źródłowy XML, taki jak <code>&lt;character&gt;&#x0338;&lt;/character&gt;</code> może zostać uszkodzony przez normalizację do NFC.</p>
+
+<p style="">Czasami użytkownicy stosują w treści znaki zgodnościowe, najprawdopodobniej nie zdając sobie sprawy z ich charakteru. Przykładami mogą być <span class="codepoint" translate="no"><bdi lang="en">&#x00BC;</bdi> [<span class="uname">U+00BC VULGAR FRACTION ONE QUARTER</span>]</span>, <span class="codepoint" translate="no"><bdi lang="en">&#x00B2;</bdi> [<span class="uname">U+00B2 SUPERSCRIPT TWO</span>]</span> (np. w m²) oraz <span class="codepoint" translate="no"><bdi lang="en">&#x2116;</bdi> [<span class="uname">U+2116 NUMERO SIGN</span>]</span>. Bezrefleksyjna normalizacja takiej treści zamieniłaby te znaki odpowiednio na 1⁄4, 2 i No. W niektórych przypadkach może to wpłynąć na wygląd tekstu, w innych na jego czytelność.</p>
 </section>
+
+
+
+
+
+
+
+<section id="editors">
+<h3>Ustawienia normalizacji w edytorze</h3>
+
+<p style="">Niektóre edytory umożliwiają zapisywanie danych w wybranej formie normalizacji. Poniższa ilustracja przedstawia opcję ustawienia określonej formy normalizacji jako domyślnej podczas otwierania nowych plików w programie Dreamweaver (wybrano NFC). Podobny wybór jest dostępny podczas zapisywania dokumentu.</p>
+
+<p style=""><img src="qa-html-css-normalization-data/dwprefs-nfc.png" alt="Ustawienia formy normalizacji Unicode w oknie dialogowym z wybraną opcją NFC."></p>
+
+<p style="">Jeśli środowisko edycji zostało skonfigurowane w ten sposób, może zajść potrzeba odstąpienia od domyślnej formy normalizacji, na przykład w celu utworzenia powyższych przykładów. Jednak zapisanie pliku spowoduje utratę tych starannie przygotowanych wariantów. Można temu zapobiec, stosując sekwencje ucieczki znaków. Jeśli zapiszesz słowo <span lang="hu" class="qterm">világ</span> w kodzie źródłowym jako <code translate="no">vila&amp;#x0301;g</code> nie zostanie ono znormalizowane podczas zapisywania.</p>
+</section>
+
+
+
+
+
+<section id="checking">
+<h3>Jak sprawdzić strony pod kątem problemów?</h3>
+
+<p style="">Możesz sprawdzić, czy strona HTML zawiera nazwy klas i wartości identyfikatorów, które nie są znormalizowane zgodnie z NFC, korzystając z narzędzia <a class="print" href="http://validator.w3.org/i18n-checker/">W3C Internationalization Checker</a>. (Poszukaj wiersza <samp>Markup / Non-NFC class or id names</samp>.)</p>
+</section>
+</section>
+
+
+
+
+
+
 
 
 <section id="endlinks">
-<h2>Warto przeczytać</h2>
+<h2>Dalsza lektura</h2>
 <aside class="section" id="survey"> </aside><script>document.getElementById('survey').innerHTML = g.survey</script>
 
   <ul id="full-links">
     <li>
-      <p>Dopiero zaczynasz? <a href="/International/getting-started/characters"><cite>Wstęp do zestawów znaków i kodowania</cite></a></p>
+      <p>Dopiero zaczynasz? <a href="/International/getting-started/characters"><cite>Wprowadzenie do zestawów znaków i kodowań</cite></a></p>
     </li>
     <li>
-      <p>Tutorial, <a href="/International/tutorials/tutorial-char-enc/"><cite>Przewodnik „Kodowanie znaków w HTML i CSS</cite></a></p>
+      <p>Samouczek: <a href="/International/tutorials/tutorial-char-enc/"><cite>Obsługa kodowania znaków w HTML i CSS</cite></a></p>
     </li>
     <li>
-      <p>Powiązane linki, <cite>Tworzenie HTML i &amp; CSS</cite></p>
+      <p>Powiązane odnośniki: <cite>Tworzenie stron internetowych</cite></p>
       		<ul>
             <li><a href="/International/techniques/authoring-html#charset">Znaki</a></li>
-      		<li><a href="/International/techniques/authoring-html#normalization">Zasady normalizacji</a></li>
+      		<li><a href="/International/techniques/authoring-html#normalization">Obsługa normalizacji</a></li>
       		</ul>
     </li>
   </ul>
