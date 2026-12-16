@@ -110,17 +110,20 @@ f.additionalLinks = ''
 
 
 <section id="example-android">
-<h2>Example: a language range in Android</h2>
+<h2>Example: two language ranges in Android</h2>
 
 <p>Android's <code translate="no">LocaleSpan</code> is useful when one <code translate="no">TextView</code> contains text in more than one language.</p>
 
 <figure class="example">
-<pre><code class="language-java">Locale language = Locale.forLanguageTag("zh-Hant-TW");
-SpannableString styled = new SpannableString(text);
-styled.setSpan(new LocaleSpan(language), 0, styled.length(),
+<pre><code class="language-java">SpannableString styled = new SpannableString("📘阅读Read");
+styled.setSpan(new LocaleSpan(Locale.forLanguageTag("zh-Hans")), 2, 4,
+        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+styled.setSpan(new LocaleSpan(Locale.forLanguageTag("en")), 4, 8,
         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 textView.setText(styled);</code></pre>
 </figure>
+
+<p>The offsets count UTF-16 code units, starting at zero, and exclude the end of each range. The emoji 📘 takes up two code units. Counting it as one code point would put the first span's start at offset 1, inside the emoji. The Chinese text <span lang="zh-Hans">阅读</span> occupies [2, 4) and the English word <q>Read</q> occupies [4, 8).</p>
 
 <p>If the whole control has one language, <code translate="no">TextView.setTextLocale</code> or <code translate="no">setTextLocales</code> is the appropriate default. For speech, pass the language to <code translate="no">TextToSpeech.setLanguage</code> and check its return value.</p>
 </section>
