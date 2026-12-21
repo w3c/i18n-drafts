@@ -24,7 +24,6 @@ const fullScanAllowlist = new Set([
   'articles/ruby/index.en.html',
 ]);
 
-const cli = parseArguments(process.argv.slice(2));
 const issues = [];
 const pageCount = { scanned: 0, validated: 0 };
 const translationCount = { validated: 0 };
@@ -33,44 +32,49 @@ const reportedTranslationFiles = new Set();
 const targetIdsCache = new Map();
 const todayIso = formatToday();
 
-if (cli.help) {
-  printUsage();
-  process.exit(0);
-}
+function main() {
+  const cli = parseArguments(process.argv.slice(2));
 
-if (cli.errors.length > 0) {
-  for (const error of cli.errors) {
-    console.error(error);
+  if (cli.help) {
+    printUsage();
+    return;
   }
-  console.error('');
-  printUsage();
-  process.exit(1);
-}
 
-if (cli.files.length > 0) {
-  validateRequestedFiles(cli.files);
-} else {
-  for (const root of contentRoots) {
-    walkDirectory(path.join(repoRoot, root), { skipFullScanAllowlist: true });
+  if (cli.errors.length > 0) {
+    for (const error of cli.errors) {
+      console.error(error);
+    }
+    console.error('');
+    printUsage();
+    process.exitCode = 1;
+    return;
   }
-}
 
-if (issues.length > 0) {
-  console.error(
-    `Found ${issues.length} issue(s) across ${pageCount.validated} content page(s) and ${translationCount.validated} translation file(s).`
-  );
-  const grouped = groupByFile(issues);
-  for (const [relativePath, fileIssues] of grouped) {
-    console.error(`\n${relativePath}`);
-    for (const issue of fileIssues) {
-      console.error(`  - ${formatIssue(issue)}`);
+  if (cli.files.length > 0) {
+    validateRequestedFiles(cli.files);
+  } else {
+    for (const root of contentRoots) {
+      walkDirectory(path.join(repoRoot, root), { skipFullScanAllowlist: true });
     }
   }
-  process.exitCode = 1;
-} else {
-  console.log(
-    `Validated ${pageCount.validated} content page(s) and ${translationCount.validated} translation file(s); no issues found.`
-  );
+
+  if (issues.length > 0) {
+    console.error(
+      `Found ${issues.length} issue(s) across ${pageCount.validated} content page(s) and ${translationCount.validated} translation file(s).`
+    );
+    const grouped = groupByFile(issues);
+    for (const [relativePath, fileIssues] of grouped) {
+      console.error(`\n${relativePath}`);
+      for (const issue of fileIssues) {
+        console.error(`  - ${formatIssue(issue)}`);
+      }
+    }
+    process.exitCode = 1;
+  } else {
+    console.log(
+      `Validated ${pageCount.validated} content page(s) and ${translationCount.validated} translation file(s); no issues found.`
+    );
+  }
 }
 
 function parseArguments(args) {
@@ -236,7 +240,7 @@ function validatePage(absolutePath) {
   validateDates(relativePath, metadata);
   validateBoilerplate(relativePath, absolutePath, html, htmlLang, htmlContext);
   validateLocalAssets(relativePath, absolutePath, html, htmlContext);
-  validateLinks(relativePath, absolutePath, html, htmlContext);
+  validateLinks(relativePath, absolutePath, html, htmlContext, addIssue);
   validateTranslations(relativePath, absolutePath, html, htmlContext);
 }
 
@@ -381,7 +385,7 @@ function parseSimpleStringValue(block, fieldName, blockIndex, textContext) {
 
 function parseObjectDateValue(block, fieldName, blockIndex, textContext) {
   const regex = new RegExp(
-    `\\bf\\.${escapeRegExp(fieldName)}\\s*=\\s*\\{[\\s\\S]*?\\bdate\\s*:\\s*['"]([^'"]+)['"]`
+    `\\bf\\.${escapeRegExp(fieldName)}\\s*=\\s*\\{[^{}]*?\\bdate\\s*:\\s*['"]([^'"]+)['"]`
   );
   const match = regex.exec(block);
   if (!match) {
@@ -631,7 +635,7 @@ function validateLocalAssets(relativePath, absolutePath, html, textContext) {
   }
 }
 
-function validateLinks(relativePath, absolutePath, html, textContext) {
+function validateLinks(relativePath, absolutePath, html, textContext, report) {
   const commentFreeHtml = stripHtmlComments(html);
   const ids = extractIds(commentFreeHtml);
   const localReferences = new Map();
@@ -642,16 +646,17 @@ function validateLinks(relativePath, absolutePath, html, textContext) {
       continue;
     }
 
-    const fragment = samePageFragment(attributes.href);
-    if (fragment && !ids.has(fragment)) {
-      addIssue(
+    const href = attributes.href.trim();
+    const fragment = referenceFragment(href);
+    if (href.startsWith('#') && fragment && !ids.has(fragment)) {
+      report(
         relativePath,
         `Anchor link \`#${fragment}\` does not match any \`id\` in this page.`,
         tag.line
       );
     }
 
-    const htmlReference = localInternalReference(attributes.href);
+    const htmlReference = localInternalReference(href);
     if (!htmlReference) {
       continue;
     }
@@ -677,7 +682,7 @@ function validateLinks(relativePath, absolutePath, html, textContext) {
     }
 
     if (!fs.existsSync(reference.resolvedPath)) {
-      addIssue(
+      report(
         relativePath,
         `Missing local HTML file referenced by \`${reference.ref}\` (${reference.relativePath}).`,
         reference.lines
@@ -688,7 +693,7 @@ function validateLinks(relativePath, absolutePath, html, textContext) {
     if (reference.fragment) {
       const targetIds = loadTargetFileIds(reference.resolvedPath);
       if (targetIds && !targetIds.has(reference.fragment)) {
-        addIssue(
+        report(
           relativePath,
           `Anchor link \`${reference.ref}\` targets \`#${reference.fragment}\`, which does not match any \`id\` in \`${reference.relativePath}\`.`,
           reference.lines
@@ -713,13 +718,13 @@ function extractIds(html) {
   return ids;
 }
 
-function samePageFragment(reference) {
-  const trimmed = reference.trim();
-  if (!trimmed.startsWith('#')) {
+function referenceFragment(reference) {
+  const hashIndex = reference.indexOf('#');
+  if (hashIndex === -1) {
     return null;
   }
 
-  const fragment = trimmed.slice(1);
+  const fragment = reference.slice(hashIndex + 1);
   if (!fragment || fragment === '_' || fragment.startsWith('!')) {
     return null;
   }
@@ -1094,4 +1099,10 @@ function formatToday() {
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+module.exports = { createTextContext, parseObjectDateValue, validateLinks };
+
+if (require.main === module) {
+  main();
 }
